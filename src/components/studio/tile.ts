@@ -287,6 +287,8 @@ export function buildTile(canvas: HTMLCanvasElement) {
   backdrop.frustumCulled = false;
   scene.add(backdrop);
 
+  const arrivals = [0.287, 0.346, 0.39, 0.444, 0.499, 0.54, 0.593, 0.65];
+  const lateral = new T.Vector3();
   let w = 0;
   let h = 0;
   // The final click starts a single clock-driven pulse. Keep rendering only
@@ -344,7 +346,15 @@ export function buildTile(canvas: HTMLCanvasElement) {
 
     // Each plate enters its own depth plane from a side. Twist in that
     // plane so the corners cannot cut through the already seated layers.
-    const arrivals = [0.287, 0.346, 0.39, 0.444, 0.499, 0.54, 0.593, 0.65];
+    // Convert screen travel into distance along the rotated layer. Without
+    // perspective compensation, the far edge pops into view on wide screens.
+    lateral.set(1,0,0).applyQuaternion(assembly.quaternion);
+    const halfWidth = w / (2 * focal);
+    function sideOffset(side:number, travel:number) {
+      const edge = halfWidth * camera.position.z + 1.75 * Math.hypot(1, halfWidth);
+      const perspective = lateral.x + side * halfWidth * lateral.z * travel;
+      return side * travel * edge / Math.max(0.22, perspective);
+    }
     layers.forEach((layer, index) => {
       const [, , , , side, rise] = designs[index];
       const contact = arrivals[index];
@@ -352,7 +362,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
       const slide = 1 - step(from, contact - 0.015);
       const gap = magneticGap(t, contact - 0.02, contact);
       layer.visible = t > from;
-      layer.position.set(side * slide * (2.85 + 0.62 * w / h),
+      layer.position.set(sideOffset(side, slide),
         rise * slide, (0.162 + index * 0.013) * gap);
       layer.rotation.z = slide * (side * 0.46 + rise * 0.41);
     });
@@ -364,7 +374,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
       const side = index === 0 ? -1 : 1;
       const depart = step(exitAt + index * 0.01, 0.898 + index * 0.014);
       mesh.position.set(
-        side * (markTravel * (2.6 + 0.5*w/h) + 1.53 * depart),
+        sideOffset(side, markTravel) + side * 1.53 * depart,
         side * (0.38*markTravel + 0.18 * depart),
         faceFront + 0.009 + 0.27 * depart,
       );

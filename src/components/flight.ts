@@ -147,7 +147,7 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
         ),
       };
       angle = 17 * Math.sin(q * Math.PI * 2) * t;
-    } else if (token && age < approach + hold) {
+    } else if (token && (!landed || age < approach + hold)) {
       const p = ease(age / approach);
       const sweep = Math.sin(p * Math.PI);
       pos = {

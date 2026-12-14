@@ -1,7 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { printCircuit } from "./circuit";
+import { engrave } from "./circuit";
 
 export type Pose = {
   progress: number;
@@ -53,31 +53,6 @@ function roundedPath(path: T.Path, size: number, radius: number) {
   path.closePath();
 }
 
-function brushedTexture() {
-  const size = 128;
-  const data = new Uint8Array(size * size * 4);
-  let seed = 41;
-  const noise = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  for (let y = 0; y < size; y++) {
-    const grain = 104 + 46 * noise();
-    for (let x = 0; x < size; x++) {
-      const index = (y * size + x) * 4;
-      const shade = grain + 19 * noise();
-      data[index] = data[index + 1] = data[index + 2] = shade;
-      data[index + 3] = 255;
-    }
-  }
-  const texture = new T.DataTexture(data, size, size);
-  texture.wrapS = texture.wrapT = T.RepeatWrapping;
-  texture.magFilter = T.LinearFilter;
-  texture.minFilter = T.LinearMipmapLinearFilter;
-  texture.generateMipmaps = true;
-  texture.needsUpdate = true;
-  return texture;
-}
 
 // The last part of the travel accelerates toward contact. The rebound drops
 // back to zero on the same side of the mating surface.
@@ -111,19 +86,15 @@ export function buildTile(canvas: HTMLCanvasElement) {
 
   const assembly = new T.Group();
   const layers: T.Group[] = [];
-  const artwork = new T.PlaneGeometry(2, 2);
-  const circuits: T.MeshBasicMaterial[] = [];
+  const circuits: ReturnType<typeof engrave>[] = [];
   const brackets = new T.Group();
   assembly.add(brackets);
   scene.add(assembly);
 
-  const grain = brushedTexture();
   const alloy = new T.MeshStandardMaterial({
     color: 0x96a5be,
     metalness: 0.92,
     roughness: 0.29,
-    bumpMap: grain,
-    bumpScale: 0.021,
   });
   const graphite = new T.MeshStandardMaterial({
     color: 0x0d1421,
@@ -132,12 +103,10 @@ export function buildTile(canvas: HTMLCanvasElement) {
     envMapIntensity: 0.6,
   });
   const face = new T.MeshStandardMaterial({
-    color: 0x0d0f15,
-    metalness: 0.2,
-    roughness: 0.41,
-    envMapIntensity: 0.16,
-    bumpMap: grain,
-    bumpScale: 0.01,
+    color: 0x07080a,
+    metalness: 0.48,
+    roughness: 0.36,
+    envMapIntensity: 0.085,
   });
   const ceramic = new T.MeshStandardMaterial({
     color: 0xfcfdff,
@@ -196,6 +165,11 @@ export function buildTile(canvas: HTMLCanvasElement) {
       }),
       material,
     );
+    // Keep the sides, bevels and back flat and free of wraparound engraving.
+    const { normal, uv } = part.geometry.attributes;
+    for (let i = 0; i < uv.count; i++) {
+      if (normal.getZ(i) < 0.999) uv.setXY(i, -1, -1);
+    }
     part.position.z = z;
     parent.add(part);
   }
@@ -204,7 +178,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
   cobalt.emissiveIntensity = 0.54;
   const designs = [
     // Depth, width, finish and aperture.
-    [0.11, 1.97, graphite, 0],
+    [0.11, 1.97, face, 0],
     [0.055, 1.99, alloy, 1.52],
     [0.074, 1.94, cobalt, 0],
     [0.067, 1.99, graphite, 1.45],
@@ -217,29 +191,19 @@ export function buildTile(canvas: HTMLCanvasElement) {
   for (const [depth, width, material, opening] of designs) {
     const layer = new T.Group();
     const bevel = Math.min(depth * 0.265, 0.022);
+    const circuit = engrave(material, layers.length, opening);
+    circuits.push(circuit);
     slab(
       layer,
       width - 2 * bevel,
       depth - 2 * bevel,
       width * 0.158 - bevel,
-      material,
+      circuit.metal,
       bottom + bevel,
       bevel,
       opening,
     );
     assembly.add(layer);
-    const map = printCircuit(layers.length, opening);
-    const print = new T.MeshBasicMaterial({
-      map,
-      transparent: true,
-      depthWrite: false,
-      toneMapped: false,
-      visible: !!map,
-    });
-    const overlay = new T.Mesh(artwork, print);
-    overlay.position.z = bottom + depth + 0.0005;
-    layer.add(overlay);
-    circuits.push(print);
     layers.push(layer);
     bottom += depth;
   }
@@ -342,7 +306,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
     pulse.uniforms.energy.value =
       T.MathUtils.smoothstep(expansion, 0, 0.1) *
       (1 - T.MathUtils.smoothstep(expansion, 0.87, 1));
-    seam.emissiveIntensity = 0.2 + 0.42 * pulse.uniforms.energy.value;
+    circuits[5].metal.emissiveIntensity = 0.2 + 0.42 * pulse.uniforms.energy.value;
     renderer.render(scene, camera);
     if (backdrop.visible) pulseFrame = requestAnimationFrame(renderPulse);
   }
@@ -350,7 +314,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
     cancelAnimationFrame(pulseFrame);
     pulseFrame = 0;
     backdrop.visible = false;
-    seam.emissiveIntensity = 0.2;
+    circuits[5].metal.emissiveIntensity = 0.2;
   }
 
   function draw(p: Pose, width: number, height: number) {
@@ -410,9 +374,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
       // The face has no following plate. Clear its lock symbol as it slips
       // under the white stroke, before the brackets close around it.
       const cover = routes[index + 1]?.land ?? land;
-      const print = circuits[index];
-      print.opacity = 1 - step(cover - 0.043, cover - 0.014);
-      print.visible = !!print.map && print.opacity > 0;
+      circuits[index].setDepth(1 - step(cover - 0.043, cover - 0.014));
       layer.visible = t > start;
       if (!layer.visible) return;
 
@@ -494,18 +456,13 @@ export function buildTile(canvas: HTMLCanvasElement) {
       for (const parent of layers) {
         (parent.children[0] as T.Mesh).geometry.dispose();
       }
-      for (const print of circuits) {
-        print.map?.dispose();
-        print.dispose();
-      }
-      artwork.dispose();
+      for (const circuit of circuits) circuit.dispose();
       bracketGeometry.dispose();
       centerGeometry.dispose();
       pulseGeometry.dispose();
       [alloy, graphite, face, ceramic, seam, cobalt, enamel, pulse].forEach(
         (material) => material.dispose(),
       );
-      grain.dispose();
       env.dispose();
       renderer.dispose();
     },

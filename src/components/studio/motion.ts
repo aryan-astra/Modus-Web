@@ -34,12 +34,13 @@ export function runStudio(root:HTMLElement, still:boolean){
     const alpha=1-step(.164,.268);
     paper.style.transform="scale("+scale+")";
     paper.style.opacity=String(alpha);
+    paper.style.background=tile?"transparent":"white";
     paper.inert=scale<.52;
     portal.style.opacity=String(step(.886,.985));
     fallback.style.opacity=tile?"0":String(step(.24,.45)*(1-step(.786,.9)));
     fallback.style.transform="scale("+(1+6*dive)+")";
     // Only redraw when the scroll or pointer pose changes.
-    if(progress>0&&progress<.987)tile?.draw({progress,centerWidth,dive,tilt:state.tilt*step(.28,.53)*(1-step(.71,.79))},width,height);
+    if(progress<.987)tile?.draw({progress,centerWidth,dive,tilt:state.tilt*step(.28,.53)*(1-step(.71,.79))},width,height);
   }
   const resize=()=>{
     width=stage.clientWidth;

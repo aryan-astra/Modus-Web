@@ -65,7 +65,3 @@
 .showcase .mast .github{background:#fff1;border-color:#fff3}
 .showcase .mast[data-open=true] nav{background:var(--night)}
 @media print{.showcase .reel{display:none}}
-
-.showcase .reel[data-still=false] .directory{background:transparent}
-.showcase .reel[data-still=false] .view:has(.tile:not([style])){background:white}
-@media (scripting:none),(prefers-reduced-motion:reduce){.showcase .reel .directory{background:white}}

@@ -13,8 +13,7 @@ export function runStudio(root: HTMLElement, still: boolean) {
     surface = get(".turn"),
     title = get(".opening"),
     portal = get(".portal");
-  const hint = get(".scrollcue"),
-    toggle = get(".motion-toggle");
+  const hint = get(".scrollcue");
   const next = document.getElementById("features")!;
   const clamp = (a: number) => Math.max(0, Math.min(1, a));
   function smooth(a: number) {
@@ -44,7 +43,7 @@ export function runStudio(root: HTMLElement, still: boolean) {
       !wide ||
       !high ||
       document.hidden ||
-      progress >= 0.92
+      progress >= 0.945
     )
       return;
     const delta = Math.max(0, Math.min(80, time - previous));
@@ -61,11 +60,11 @@ export function runStudio(root: HTMLElement, still: boolean) {
     previous = time;
     const mobile = wide < 760;
     const elapsed = still ? 0 : (time - start) / 1000;
-    const born = still ? 1 : smooth(elapsed / 1.45);
+    const born = still ? 1 : smooth(elapsed / 2.8);
     const p = progress,
-      center = smooth(p / 0.57),
-      open = smooth((p - 0.1) / 0.38) * (1 - smooth((p - 0.51) / 0.23)),
-      dive = smooth((p - 0.635) / 0.285);
+      center = smooth(p / 0.49),
+      open = smooth((p - 0.105) / 0.355) * (1 - smooth((p - 0.525) / 0.285)),
+      dive = smooth((p - 0.66) / 0.295);
     turn += (tilt - turn) * (1 - Math.exp(-delta / 138));
     if (!drag) tilt *= Math.exp(-delta / 172);
     const sway = born * (1 - center);
@@ -73,7 +72,7 @@ export function runStudio(root: HTMLElement, still: boolean) {
       x: wide * (0.5 + (mobile ? 0 : 0.226) * (1 - center)),
       y:
         high * (0.5 + (mobile ? 0.215 : -0.015) * (1 - center)) +
-        sway * Math.sin(elapsed * 1.42) * 6,
+        sway * Math.sin(elapsed * .87) * 6,
       size:
         Math.min(
           mobile ? wide * 0.43 : wide * 0.217,
@@ -81,11 +80,11 @@ export function runStudio(root: HTMLElement, still: boolean) {
         ) *
         (1 + center * 0.24),
       yaw:
-        sway * (-0.42 + px * 0.2 + 0.045 * Math.sin(elapsed * 0.93)) +
-        open * 1.09 +
+        sway * (-0.42 + px * 0.2 + 0.045 * Math.sin(elapsed * 0.64)) +
+        open * (1.38 - 0.62 * smooth((p - .35)/.3)) +
         turn * (1 - center),
       pitch: sway * (0.27 + py * 0.15 + 0.04 * Math.sin(elapsed)) + 0.41 * open,
-      roll: sway * (-0.205 + 0.024 * Math.cos(elapsed)) - 0.69 * open,
+      roll: sway * (-0.205 + 0.024 * Math.cos(elapsed)) - 0.48 * open,
       open,
       dive,
     };
@@ -136,12 +135,10 @@ export function runStudio(root: HTMLElement, still: boolean) {
       "%,0) scale(" +
       (1 + value * 0.48) +
       ")";
-    portal.style.opacity = String(smooth((value - 0.815) / 0.105));
-    const entry = still ? 1 : smooth((value - 0.834) / 0.138);
+    portal.style.opacity = String(smooth((value - 0.802) / 0.141));
+    const entry = still ? 1 : smooth((value - 0.846) / 0.119);
     next.style.setProperty("--entry", String(entry));
     next.inert = entry < 0.08;
-    toggle.inert = value > 0.4;
-    toggle.style.opacity = String(1 - exit);
     wake();
   }
   function move(e: PointerEvent) {
@@ -188,7 +185,7 @@ export function runStudio(root: HTMLElement, still: boolean) {
           trigger: root,
           start: "top top",
           end: "bottom bottom",
-          scrub: 0.32,
+          scrub: 1.08,
         },
       });
     }

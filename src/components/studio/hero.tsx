@@ -1,32 +1,32 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight, Pause, Play, Download } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
 import { download, Mark } from "../brand";
 import { runStudio } from "./motion";
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
-  const [paused, setPaused] = useState<boolean>();
+  const [reduced, setReduced] = useState<boolean>();
   useEffect(() => {
     const pref = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setPaused(pref.matches);
+    const sync = () => setReduced(pref.matches);
     sync();
     pref.addEventListener("change", sync);
     return () => pref.removeEventListener("change", sync);
   }, []);
   useEffect(() => {
-    if (paused === undefined) return;
-    document.documentElement.toggleAttribute("data-quiet", paused);
-    const dispose = runStudio(root.current!, paused);
+    if (reduced === undefined) return;
+    document.documentElement.toggleAttribute("data-quiet", reduced);
+    const dispose = runStudio(root.current!, reduced);
     return () => {
       dispose();
       document.documentElement.removeAttribute("data-quiet");
     };
-  }, [paused]);
+  }, [reduced]);
   return (
     <section
       className="reel"
-      data-still={paused ?? false}
+      data-still={reduced ?? false}
       ref={root}
       aria-labelledby="title"
     >
@@ -48,8 +48,7 @@ export function Hero() {
             </em>
           </h1>
           <p>
-            See which model replied, organize your chats, and export your work.
-            All in one open-source extension.
+            Check which model answered, put your chats in order, and save the conversations worth keeping.
           </p>
           <div className="cta">
             <a className="pill" href={download}>
@@ -67,18 +66,6 @@ export function Hero() {
           </span>{" "}
           Scroll to explore
         </a>
-        <button
-          className="motion-toggle"
-          onClick={() => setPaused(!paused)}
-          aria-label={paused ? "Enable motion" : "Pause motion"}
-          title={paused ? "Enable motion" : "Pause motion"}
-        >
-          {paused ? (
-            <Play size={15} fill="currentColor" />
-          ) : (
-            <Pause size={15} fill="currentColor" />
-          )}
-        </button>
         <div className="portal" />
       </div>
     </section>

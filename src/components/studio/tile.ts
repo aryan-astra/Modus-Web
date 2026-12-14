@@ -407,7 +407,9 @@ export function buildTile(canvas: HTMLCanvasElement) {
     let air = 0;
     layers.forEach((layer, index) => {
       const { x, y, bank, start, land } = routes[index];
-      const cover = routes[index + 1]?.land ?? lockAt;
+      // The face has no following plate. Clear its lock symbol as it slips
+      // under the white stroke, before the brackets close around it.
+      const cover = routes[index + 1]?.land ?? land;
       const print = circuits[index];
       print.opacity = 1 - step(cover - 0.043, cover - 0.014);
       print.visible = !!print.map && print.opacity > 0;

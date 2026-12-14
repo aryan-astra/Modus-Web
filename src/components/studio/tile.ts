@@ -201,8 +201,16 @@ export function buildTile(canvas: HTMLCanvasElement) {
   for (const [depth, width, material, opening] of designs) {
     const layer = new T.Group();
     const bevel = Math.min(depth * 0.265, 0.022);
-    slab(layer, width - 2 * bevel, depth - 2 * bevel, width * 0.158 - bevel,
-      material, bottom + bevel, bevel, opening);
+    slab(
+      layer,
+      width - 2 * bevel,
+      depth - 2 * bevel,
+      width * 0.158 - bevel,
+      material,
+      bottom + bevel,
+      bevel,
+      opening,
+    );
     assembly.add(layer);
     layers.push(layer);
     bottom += depth;
@@ -249,7 +257,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
     uniforms: {
       frameRatio: { value: new T.Vector2(1, 1) },
       expansion: { value: 0 },
-      cells: {value: 72},
+      cells: { value: 72 },
       energy: { value: 0 },
     },
     vertexShader: `
@@ -293,13 +301,16 @@ export function buildTile(canvas: HTMLCanvasElement) {
   let h = 0;
   // The final click starts a single clock-driven pulse. Keep rendering only
   // until the front has passed the corners, even if the wheel stops mid-wave.
-  let pulseStart = 0, pulseFrame = 0, armed = true;
+  let pulseStart = 0,
+    pulseFrame = 0,
+    armed = true;
   function renderPulse() {
     pulseFrame = 0;
     const expansion = Math.min(1, (performance.now() - pulseStart) / 1640);
     backdrop.visible = expansion < 1;
     pulse.uniforms.expansion.value = expansion;
-    pulse.uniforms.energy.value = T.MathUtils.smoothstep(expansion, 0, 0.1) *
+    pulse.uniforms.energy.value =
+      T.MathUtils.smoothstep(expansion, 0, 0.1) *
       (1 - T.MathUtils.smoothstep(expansion, 0.87, 1));
     seam.emissiveIntensity = 0.2 + 0.42 * pulse.uniforms.energy.value;
     renderer.render(scene, camera);
@@ -334,7 +345,8 @@ export function buildTile(canvas: HTMLCanvasElement) {
       0.161 + (distance - 0.161) * Math.pow(0.22 / (distance - 0.161), p.dive);
 
     const t = p.progress;
-    const step = (from: number, to: number) => T.MathUtils.smoothstep(t, from, to);
+    const step = (from: number, to: number) =>
+      T.MathUtils.smoothstep(t, from, to);
     const orbit = step(0.18, 0.34) * (1 - step(0.626, lockAt));
     const settle = step(lockAt, 0.725) - step(0.725, 0.755);
     assembly.rotation.set(
@@ -348,12 +360,13 @@ export function buildTile(canvas: HTMLCanvasElement) {
     // plane so the corners cannot cut through the already seated layers.
     // Convert screen travel into distance along the rotated layer. Without
     // perspective compensation, the far edge pops into view on wide screens.
-    lateral.set(1,0,0).applyQuaternion(assembly.quaternion);
+    lateral.set(1, 0, 0).applyQuaternion(assembly.quaternion);
     const halfWidth = w / (2 * focal);
-    function sideOffset(side:number, travel:number) {
-      const edge = halfWidth * camera.position.z + 1.75 * Math.hypot(1, halfWidth);
+    function sideOffset(side: number, travel: number) {
+      const edge =
+        halfWidth * camera.position.z + 1.75 * Math.hypot(1, halfWidth);
       const perspective = lateral.x + side * halfWidth * lateral.z * travel;
-      return side * travel * edge / Math.max(0.22, perspective);
+      return (side * travel * edge) / Math.max(0.22, perspective);
     }
     layers.forEach((layer, index) => {
       const [, , , , side, rise] = designs[index];
@@ -362,8 +375,11 @@ export function buildTile(canvas: HTMLCanvasElement) {
       const slide = 1 - step(from, contact - 0.015);
       const gap = magneticGap(t, contact - 0.02, contact);
       layer.visible = t > from;
-      layer.position.set(sideOffset(side, slide),
-        rise * slide, (0.162 + index * 0.013) * gap);
+      layer.position.set(
+        sideOffset(side, slide),
+        rise * slide,
+        (0.162 + index * 0.013) * gap,
+      );
       layer.rotation.z = slide * (side * 0.46 + rise * 0.41);
     });
 
@@ -375,19 +391,23 @@ export function buildTile(canvas: HTMLCanvasElement) {
       const depart = step(exitAt + index * 0.01, 0.898 + index * 0.014);
       mesh.position.set(
         sideOffset(side, markTravel) + side * 1.53 * depart,
-        side * (0.38*markTravel + 0.18 * depart),
+        side * (0.38 * markTravel + 0.18 * depart),
         faceFront + 0.009 + 0.27 * depart,
       );
       mesh.rotation.set(
         0,
         side * 0.51 * depart,
-        (index === 0 ? 0 : Math.PI) + side * (0.5*markTravel + 0.25 * depart),
+        (index === 0 ? 0 : Math.PI) + side * (0.5 * markTravel + 0.25 * depart),
       );
     });
 
     const lift = step(exitAt + 0.01, 0.886);
     core.visible = t < 0.93;
-    core.position.set(0, 1.25 * lift, 0.195 + 0.34 * lift + 0.33 * step(0.18,0.265) * (1-step(0.657,0.71)));
+    core.position.set(
+      0,
+      1.25 * lift,
+      0.195 + 0.34 * lift + 0.33 * step(0.18, 0.265) * (1 - step(0.657, 0.71)),
+    );
     core.rotation.x = 0.93 * lift;
     enamel.emissive.setScalar(1 - step(0.16, 0.34));
 
@@ -408,13 +428,15 @@ export function buildTile(canvas: HTMLCanvasElement) {
     dispose() {
       stopPulse();
       for (const parent of layers) {
-        parent.children.forEach((child) => (child as T.Mesh).geometry.dispose());
+        parent.children.forEach((child) =>
+          (child as T.Mesh).geometry.dispose(),
+        );
       }
       bracketGeometry.dispose();
       centerGeometry.dispose();
       pulseGeometry.dispose();
-      [alloy, graphite, face, ceramic, seam, cobalt, enamel, pulse].forEach((material) =>
-        material.dispose(),
+      [alloy, graphite, face, ceramic, seam, cobalt, enamel, pulse].forEach(
+        (material) => material.dispose(),
       );
       grain.dispose();
       env.dispose();

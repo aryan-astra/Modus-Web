@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Menu, X, Github } from "lucide-react";
+import { Menu, X, Github } from "lucide-react";
+import {watchTab} from "./bloom-mark";
 import { Brand, repo, download } from "./brand";
 
 const links = [
@@ -58,6 +59,7 @@ export function Release() {
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  useEffect(watchTab,[]);
   useEffect(() => {
     const scroll = () =>
       document.documentElement.toggleAttribute("data-down", scrollY > 40);
@@ -75,7 +77,7 @@ export function Header() {
   return (
     <header className="mast" data-open={open}>
       <div className="identity">
-        <Brand />
+        <Brand animate />
         <Release />
       </div>
       <nav id="pages" aria-label="Main">
@@ -93,7 +95,6 @@ export function Header() {
       >
         <Github size={18} fill="currentColor" />
         GitHub
-        <ArrowUpRight size={16} />
       </a>
       <button
         className="menu"

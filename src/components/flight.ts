@@ -40,7 +40,8 @@ function ribbon(canvas:HTMLCanvasElement){
 }
 
 export function startFlight(surface:HTMLElement,cues:Map<HTMLElement,Cue>){
- const work=document.querySelector<HTMLElement>("#features section")!;
+ const rail=document.getElementById("features")!;
+ const work=rail.querySelector<HTMLElement>("section")!;
  const paper=document.querySelector<HTMLElement>("#exports section")!;
  const end=document.getElementById("architecture")!;
  const wing=surface.querySelector<HTMLElement>(".wing")!;
@@ -89,12 +90,12 @@ export function startFlight(surface:HTMLElement,cues:Map<HTMLElement,Cue>){
     const w=innerWidth,h=innerHeight;
     if(dirty){
       dirty=false;
-      top=work.getBoundingClientRect().top;
+      top=rail.getBoundingClientRect().top;
       const next=paper.getBoundingClientRect().top/h;
       const finish=end.getBoundingClientRect().top/h;
-      if(top>h*.42||finish<.72||document.hidden){hide();return}
+      if(top>h*.42||finish<.52||document.hidden){hide();return}
       transition=clamp((1-next)/.72);
-      exit=clamp((1-finish)/.28);
+      exit=clamp((1-finish)/.48);
       stage=next>.28?work:paper;
       const mode=exit>0?"out":transition>0&&transition<1?"cross":stage===work?"work":"paper";
       const cue=mode==="work"||mode==="paper"?cues.get(stage):undefined;
@@ -113,6 +114,7 @@ export function startFlight(surface:HTMLElement,cues:Map<HTMLElement,Cue>){
       }
       if(item?.isConnected&&!landed)aim=target();
     }
+    if(!shown)return;
     const age=(time-begun)/1000;
     let angle=0, scale=1;
     const old=pos;
@@ -157,7 +159,7 @@ export function startFlight(surface:HTMLElement,cues:Map<HTMLElement,Cue>){
     // Trail originates at the blue trailing fold, always under the aircraft.
     const rad=angle*Math.PI/180;
     tail.paint(time,exit>.2?undefined:{x:pos.x+13*Math.cos(rad)-31*Math.sin(rad),y:pos.y+31*Math.cos(rad)+13*Math.sin(rad)});
-    if(age<(moving?1.13:token?3.83:1.87)||dirty)frame=requestAnimationFrame(draw);
+    if(!frame&&(age<(moving?1.13:token?3.83:1.87)||dirty))frame=requestAnimationFrame(draw);
  }
  window.addEventListener("scroll",wake,{passive:true});
  window.addEventListener("resize",resize);

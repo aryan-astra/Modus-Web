@@ -18,6 +18,7 @@ import {
   Trash2,
   Undo2,
 } from "lucide-react";
+import {TourPointer} from "./tour-pointer";
 import { useSequence } from "./use-sequence";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -37,7 +38,7 @@ const chapters = [
   ],
   [
     "Lighten long chats",
-    "Your browser can skip drawing messages offscreen. Scroll back up and the earlier replies come into view.",
+    "Offscreen replies wait until you scroll back. Turn on Save transcripts to keep a local copy of chats you open.",
   ],
 ];
 const shortNames = ["Activity", "Sidebar", "Selection", "History"];
@@ -51,8 +52,21 @@ const examples = [
 ];
 const icons = [Images, Library, Plug, Compass];
 
-function Meter() {
-  const [warning, setWarning] = useState(false);
+const tour=[
+ [0,".activity-button","Open chat activity"],
+ [0,".meter div:nth-of-type(2)","See reported context usage"],
+ [0,".meter button span","Warn at 90%"],
+ [1,".compact","Fit the tools into one row"],
+ [1,".group","Fold today’s chats"],
+ [1,".bar button","Rename from the title"],
+ [2,"aside label:nth-of-type(3) input","Select a second chat"],
+ [2,".archive-chats","Archive the selection"],
+ [2,".delete-chats","Delete selected chats"],
+ [3,".transcript strong","Bring earlier replies into view"],
+ [3,".local-save","Save transcripts on this device"],
+ [2,".bulk a","Export both conversations"],
+] as const;
+function Meter({warning,setWarning}:{warning:boolean;setWarning:(on:boolean)=>void}) {
   return (
     <div className="meter">
       <b>
@@ -89,18 +103,40 @@ export function Workspace() {
   const [result, done] = useState("");
   const [editing, edit] = useState(false);
   const [activity, expand] = useState(true);
+  const [warning,setWarning]=useState(false);
+  const [saved,save]=useState(false);
+  const [beat,guide]=useState(-1);
+  const [retitled,showRename]=useState(false);
+  const displayTitle=retitled?"Run club":title;
   const ref = useRef<HTMLElement>(null);
-  const rail = useSequence(chapters.length, (i) => {
-    switchTo(i);
-    if (i === 1) toggle(false);
-    else toggle(true);
+  const rail=useSequence(tour.length,(i)=>{
+    switchTo(tour[i][0]);
+    guide(i);
+    expand(i!==0);
+    toggle(i!==3);
+    setWarning(false);
+    showRename(false);
+    select(i===6?[0]:[0,2]);
+    save(false);
   });
-  useEffect(() => {
-    if (chapter !== 1 || matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return;
-    const timer = window.setTimeout(() => toggle(true), 1250);
-    return () => clearTimeout(timer);
-  }, [chapter]);
+  function demonstrate(){
+    switch(beat){
+      case 0:expand(true);break;
+      case 2:setWarning(true);break;
+      case 3:toggle(true);break;
+      case 4:fold(true);break;
+      case 5:showRename(true);break;
+      case 6:select([0,2]);break;
+      case 7:done("archived");break;
+      case 8:done("deleted");break;
+      case 10:save(true);break;
+    }
+  }
+  function takeOver(){
+    if(beat<0)return;
+    guide(-1);
+    if(retitled){rename(displayTitle);showRename(false)}
+  }
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const area = ref.current!;
@@ -140,8 +176,11 @@ export function Workspace() {
         className="workspace"
         ref={ref}
         data-scene={chapter}
+        onClickCapture={takeOver}
+        onKeyDownCapture={takeOver}
         aria-label="Interactive sample conversations"
       >
+        <TourPointer target={tour[beat]?.[1]} label={tour[beat]?.[2]} click={beat!==1 && beat!==9} onLand={demonstrate}/>
         <div className="chapter">
           <h2>
             Inside <em>Modus.</em>
@@ -231,10 +270,10 @@ export function Workspace() {
                                 )
                               }
                             />
-                            {i === 0 ? title : name}
+                            {i === 0 ? displayTitle : name}
                           </label>
                         ) : (
-                          <span key={name}>{i === 0 ? title : name}</span>
+                          <span key={name}>{i === 0 ? displayTitle : name}</span>
                         )),
                     )}
                 </div>
@@ -266,13 +305,13 @@ export function Workspace() {
                     aria-label="Rename sample conversation"
                     onClick={() => edit(true)}
                   >
-                    {title}
+                    {displayTitle}
                     <Pencil size={14} />
                   </button>
                 )}
                 {!sidebar && (
                   <button
-                    aria-expanded={chapter === 0 && activity}
+                    className="activity-button" aria-expanded={chapter === 0 && activity}
                     onClick={() => {
                       if (chapter !== 0) switchTo(0);
                       else expand(!activity);
@@ -305,7 +344,8 @@ export function Workspace() {
                   )}
                 </div>
               </div>
-              {chapter === 0 && activity && <Meter />}
+              {chapter === 0 && activity && <Meter warning={warning} setWarning={setWarning}/>}
+             {chapter===3&&<button className="local-save" aria-pressed={saved} onClick={()=>save(!saved)}>{saved?<Check/>:<ArrowDownToLine/>}{saved?"Transcripts saved locally":"Save transcripts"}</button>}
             </div>
             {batch && (
               <div className="bulk" aria-live="polite">
@@ -329,11 +369,11 @@ export function Workspace() {
                           <ArrowDownToLine />
                           Export
                         </a>
-                        <button onClick={() => done("archived")}>
+                        <button className="archive-chats" onClick={() => done("archived")}>
                           <Archive />
                           Archive
                         </button>
-                        <button onClick={() => done("deleted")}>
+                        <button className="delete-chats" onClick={() => done("deleted")}>
                           <Trash2 />
                           Delete
                         </button>

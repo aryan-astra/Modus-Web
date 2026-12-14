@@ -7,17 +7,17 @@ export default function Header() {
     <header className="fixed top-0 left-0 right-0 z-50 border-b border-[rgba(255,255,255,0.08)] bg-black/80 backdrop-blur-md">
       <div className="mx-auto max-w-[1100px] px-6 h-14 flex items-center justify-between">
         <Link
-          href="/"
+          href="/OG"
           className="text-[15px] font-extrabold tracking-[-0.5px] text-white"
         >
           ChatGPT++
         </Link>
         <nav className="flex items-center gap-8">
           {[
-            { label: "Features", href: "/#features" },
-            { label: "Architecture", href: "/#architecture" },
-            { label: "Privacy", href: "/#privacy" },
-            { label: "Docs", href: "/docs" },
+            { label: "Features", href: "/OG#features" },
+            { label: "Architecture", href: "/OG#architecture" },
+            { label: "Privacy", href: "/OG#privacy" },
+            { label: "Docs", href: "/OG/docs" },
           ].map((link) => (
             <Link
               key={link.label}

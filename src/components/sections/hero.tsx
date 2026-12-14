@@ -272,7 +272,7 @@ export default function Hero() {
             asChild
             className="border border-[rgba(255,255,255,0.08)] text-white hover:bg-white/5 rounded-none h-12 px-8 text-[15px] font-semibold cursor-pointer"
           >
-            <a href="/docs">Documentation</a>
+            <a href="/OG/docs">Documentation</a>
           </Button>
         </motion.div>
       </div>

@@ -57,7 +57,7 @@
 @media screen and (scripting:enabled) and (prefers-reduced-motion:no-preference) {
 .showcase .reel[data-still=false]{height:calc(100svh + max(510svh,2850px));background:var(--night)}
 .showcase .reel[data-still=false] .view{position:sticky;top:0;height:max(100svh,var(--index-h,0px))}
-.showcase .reel[data-still=false]+.work-rail{margin-top:calc(-100svh + 70px)}
+.showcase .reel[data-still=false]+.work-rail{margin-top:calc(-158svh + 70px)}
 }
 .showcase .mast{visibility:hidden;opacity:0;transition:opacity .45s,visibility .45s;background:#0c0d11df;height:70px;color:#fff}
 .showcase[data-tour] .mast{visibility:visible;opacity:1}
@@ -65,3 +65,23 @@
 .showcase .mast .github{background:#fff1;border-color:#fff3}
 .showcase .mast[data-open=true] nav{background:var(--night)}
 @media print{.showcase .reel{display:none}}
+
+
+.tour-pointer{position:absolute;z-index:6;pointer-events:none;user-select:none;top:0;left:0;opacity:0}
+.tour-pointer>*{position:absolute;top:0;left:0}
+.tour-pointer svg{width:25px;filter:drop-shadow(0 2px 3px #0006);transform-origin:0 0}
+.tour-pointer i{width:42px;height:42px;margin:-21px;border:2px solid #a2caff;box-shadow:0 0 20px #387bff99;opacity:0;border-radius:100%}
+.tour-pointer b{width:9px;height:9px;border-radius:100%;background:#7aaaff;box-shadow:0 0 10px #6d94ff;opacity:0}
+.tour-pointer span{white-space:nowrap;font:560 13px/1.32 "DM Sans Variable",sans-serif;letter-spacing:-.015em;border-radius:var(--tag-radius);padding:7px 11px;background:#dbe9ff;color:#101425;box-shadow:var(--lift);opacity:0}
+@media(prefers-reduced-motion:reduce),print{.tour-pointer{display:none}}
+@media(max-width:759px){.tour-pointer span{font-size:12px}}
+.showcase .work-rail{--travel:max(735svh,4140px)}
+.showcase .paper-rail{--travel:max(305svh,1740px)}
+
+
+.showcase .work-rail[inert]{pointer-events:none}
+.showcase .workspace .bar button:first-child{min-width:0}
+.workspace .local-save{display:flex;align-items:center;gap:8px;background:#262933;position:absolute;bottom:12px;left:50%;translate:-50%;padding:10px 14px;border-radius:25px;white-space:nowrap;font-size:13px;box-shadow:var(--lift)}
+.local-save svg{width:16px}
+.local-save[aria-pressed=true]{background:#e5f0ff;color:#16191e}
+@media(max-width:759px){.workspace .bar{gap:5px}.workspace .bar button:first-child{font-size:11px}}

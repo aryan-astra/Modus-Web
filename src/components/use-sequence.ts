@@ -14,7 +14,7 @@ export function useSequence(count: number, onChange: (step: number) => void) {
     const media = gsap.matchMedia();
     media.add("screen and (prefers-reduced-motion: no-preference)", () => {
       const state = { p: 0 };
-      let previous = 0;
+      let previous = -1;
       gsap.to(state, {
         p: 1,
         ease: "none",
@@ -28,6 +28,7 @@ export function useSequence(count: number, onChange: (step: number) => void) {
         onUpdate: () => {
           const step = Math.min(count - 1, Math.floor(state.p * count));
           area.style.setProperty("--journey", String(state.p));
+          if (state.p === 0) { previous = -1;return; }
           if (step !== previous) {
             previous = step;
             enter(step);

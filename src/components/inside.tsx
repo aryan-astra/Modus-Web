@@ -1,4 +1,5 @@
 "use client";
+import {TourPointer} from "./tour-pointer";
 import { useSequence } from "./use-sequence";
 import { useRef, useState, useEffect } from "react";
 import {
@@ -58,7 +59,9 @@ function Bloom() {
 export function Inside() {
   const ref = useRef<HTMLDivElement>(null);
   const [active, set] = useState(0);
-  const rail = useSequence(layers.length, set);
+  const [beat,guide]=useState(-1);
+  const rail = useSequence(layers.length, guide);
+  const stop=()=>guide(-1);
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const area = ref.current!;
@@ -145,7 +148,8 @@ export function Inside() {
   return (
     <div ref={ref} className="inside">
       <div className="journey architecture-rail" ref={rail} id="architecture">
-        <section className="system">
+        <section className="system" onClickCapture={stop} onKeyDownCapture={stop}>
+          <TourPointer target={beat<0?undefined:".layer-choices button:nth-child("+(beat+1)+")"} label={["Read the reply","Add controls in the browser","Keep settings on this device"][beat]} onLand={()=>set(beat)}/>
           <div className="explain">
             <h2>
               Under the <em>hood.</em>

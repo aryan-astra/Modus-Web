@@ -10,7 +10,7 @@ const links = [
   ["Docs", "/docs"],
 ];
 
-function Release() {
+export function Release() {
   const [tag, setTag] = useState("");
   useEffect(() => {
     const controller = new AbortController();

@@ -134,7 +134,7 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
     const old = pos;
     const moving = phase === "cross" || phase === "out";
     if (moving) {
-      // The same paper airplane crosses the gap, following the scroll in
+      // The same pointer crosses the gap, following the scroll in
       // either direction. Never replace it with a second, section-local copy.
       const q = phase === "cross" ? transition : exit;
       const t = ease(age / 0.95);
@@ -146,7 +146,7 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
           t,
         ),
       };
-      angle = 33 * Math.sin(q * Math.PI * 2) * t;
+      angle = 17 * Math.sin(q * Math.PI * 2) * t;
     } else if (token && age < approach + hold) {
       const p = ease(age / approach);
       const sweep = Math.sin(p * Math.PI);
@@ -186,11 +186,11 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
           arc * 52 +
           Math.sin(t * Math.PI * 2) * 20,
       };
-      angle = side * arc * 32;
+      angle = side * arc * 16;
     }
     pos.x = Math.max(7, Math.min(w - 39, pos.x));
     pos.y = Math.max(78, Math.min(h - 44, pos.y));
-    angle += Math.max(-28, Math.min(28, (pos.x - old.x) * 1.25));
+    angle += Math.max(-10, Math.min(10, (pos.x - old.x) * 0.55));
     wing.style.transform = "translate3d(" + pos.x + "px," + pos.y + "px,0)";
     plane.style.transform = "rotate(" + angle + "deg) scale(" + scale + ")";
     dissolve();

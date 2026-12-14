@@ -60,7 +60,10 @@ export function Inside() {
   const ref = useRef<HTMLDivElement>(null);
   const [active, set] = useState(0);
   const [beat, guide] = useState(-1);
-  const rail = useSequence(layers.length, guide);
+  const rail = useSequence(layers.length, (index) => {
+    guide(index);
+    if (index < 0) set(0);
+  });
   const stop = () => guide(-1);
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);

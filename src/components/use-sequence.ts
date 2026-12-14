@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 // Each full-screen stage stays in the normal document. Only update React
 // at a chapter boundary so a click can override the current scene.
+// Leaving through the top clears the pointer (-1) so the first click replays.
 export function useSequence(count: number, onChange: (step: number) => void) {
   const rail = useRef<HTMLDivElement>(null);
   const enter = useEffectEvent(onChange);
@@ -29,7 +30,7 @@ export function useSequence(count: number, onChange: (step: number) => void) {
           const step = Math.min(count - 1, Math.floor(state.p * count));
           area.style.setProperty("--journey", String(state.p));
           if (state.p === 0) {
-            if (previous > 0) enter(0);
+            if (previous >= 0) enter(-1);
             previous = -1;
             return;
           }

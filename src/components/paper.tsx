@@ -84,6 +84,10 @@ export function Papers() {
   const [beat, guide] = useState(-1);
   const rail = useSequence(tour.length, (i) => {
     guide(i);
+    if (i < 0) {
+      set(0);
+      tint(false);
+    }
     if (i < 4) format(0);
     if (i === 3) set(2);
   });

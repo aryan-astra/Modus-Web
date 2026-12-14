@@ -24,7 +24,7 @@
 .sheet[data-style="Blueprint"] :is(h3,b){color:#184fb3}
 .sheet[data-style="Blueprint"] :is(b,.dateline){font-family:monospace;font-size:2.41cqw}
 .sheet[data-style="Blueprint"] .row{grid-template-columns:27% 73%}
-.paper-info p,.explain p,.confidential p,.inner article p,.inner article li{font-size:clamp(17px,1.35vw,24px);line-height:1.6;letter-spacing:-.017em;color:#45506a;margin:28px 0}
+.paper-info p,.explain p,.confidential p,.inner article p,.inner article li{font-size:clamp(17px,1.35vw,24px);line-height:1.6;letter-spacing:-.017em;margin:28px 0}.paper-info p,.inner article p,.inner article li{color:#45506a}
 .choices,.paper-actions,.tint{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .choices button{padding:11px 19px;border-radius:25px;border:1px solid #17191f45;font-size:15px;font-weight:540;transition:background .3s,color .3s}
 .choices button:hover{background:#fff}
@@ -48,3 +48,4 @@
  .sheets{width:210mm;aspect-ratio:auto}
  .sheet[data-place="0"]{padding:8%}
 }
+

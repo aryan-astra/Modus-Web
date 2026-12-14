@@ -1,6 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { printCircuit } from "./circuit";
 
 export type Pose = {
   progress: number;
@@ -97,6 +98,8 @@ export function buildTile(canvas: HTMLCanvasElement) {
 
   const assembly = new T.Group();
   const layers: T.Group[] = [];
+  const artwork = new T.PlaneGeometry(2, 2);
+  const circuits: T.MeshBasicMaterial[] = [];
   const brackets = new T.Group();
   assembly.add(brackets);
   scene.add(assembly);
@@ -212,6 +215,18 @@ export function buildTile(canvas: HTMLCanvasElement) {
       opening,
     );
     assembly.add(layer);
+    const map = printCircuit(layers.length, opening);
+    const print = new T.MeshBasicMaterial({
+      map,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+      visible: !!map,
+    });
+    const overlay = new T.Mesh(artwork, print);
+    overlay.position.z = bottom + depth + 0.0005;
+    layer.add(overlay);
+    circuits.push(print);
     layers.push(layer);
     bottom += depth;
   }
@@ -371,6 +386,10 @@ export function buildTile(canvas: HTMLCanvasElement) {
     layers.forEach((layer, index) => {
       const [, , , , side, rise] = designs[index];
       const contact = arrivals[index];
+      const cover = arrivals[index + 1] ?? lockAt;
+      const print = circuits[index];
+      print.opacity = 1 - step(cover - 0.043, cover - 0.014);
+      print.visible = !!print.map && print.opacity > 0;
       const from = contact - (index % 3 === 0 ? 0.089 : 0.076);
       const slide = 1 - step(from, contact - 0.015);
       const gap = magneticGap(t, contact - 0.02, contact);
@@ -428,10 +447,13 @@ export function buildTile(canvas: HTMLCanvasElement) {
     dispose() {
       stopPulse();
       for (const parent of layers) {
-        parent.children.forEach((child) =>
-          (child as T.Mesh).geometry.dispose(),
-        );
+        (parent.children[0] as T.Mesh).geometry.dispose();
       }
+      for (const print of circuits) {
+        print.map?.dispose();
+        print.dispose();
+      }
+      artwork.dispose();
       bracketGeometry.dispose();
       centerGeometry.dispose();
       pulseGeometry.dispose();

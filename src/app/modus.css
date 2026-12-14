@@ -102,8 +102,7 @@ body:has(.modus) {
 .github,
 .guide,
 .pill,
-.scrollcue,
-.motion-toggle {
+.scrollcue {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -127,7 +126,7 @@ body:has(.modus) {
   display: none;
 }
 .reel {
-  height: 225svh;
+  height: 390svh;
   background: #f8faff;
 }
 .reel:not([data-still="false"]) {
@@ -160,7 +159,7 @@ body:has(.modus) {
   width: 100%;
   height: 100%;
   transform-origin: 68% 54%;
-  animation: breathe 9s ease-in-out infinite alternate;
+  animation: breathe 16s ease-in-out infinite alternate;
 }
 @keyframes breathe {
   to {
@@ -265,8 +264,7 @@ body:has(.modus) {
   position: relative;
   gap: 6px;
 }
-.scrollcue,
-.motion-toggle {
+.scrollcue {
   position: absolute;
   bottom: 5%;
   font-weight: 530;
@@ -276,8 +274,7 @@ body:has(.modus) {
 .scrollcue {
   left: var(--gutter);
 }
-.scrollcue span,
-.motion-toggle {
+.scrollcue span {
   border-radius: 50%;
   width: 40px;
   height: 40px;
@@ -289,14 +286,8 @@ body:has(.modus) {
 .scrollcue:hover span {
   transform: translateY(5px);
 }
-.motion-toggle {
-  right: var(--gutter);
-  background: #ffffffdb;
-  border: none;
-}
-.motion-toggle:hover {
-  transform: scale(1.12);
-}
+
+
 .portal {
   background: #0c0d11;
   opacity: 0;
@@ -373,7 +364,7 @@ html[data-quiet] {
     margin-left: 16px;
   }
   .reel {
-    height: 195svh;
+    height: 365svh;
     min-height: 680px;
   }
   .view {
@@ -420,8 +411,7 @@ html[data-quiet] {
     top: 57%;
     height: 29%;
   }
-  .scrollcue,
-  .motion-toggle {
+  .scrollcue {
     bottom: 3%;
   }
   .scrollcue {
@@ -1330,11 +1320,11 @@ html[data-quiet] {
 @media (scripting: none) {
   .reel { height: max(100svh, 680px); }
   .reel[data-still="false"] + .workspace { margin-top: 0; }
-  .motion-toggle, .turn { display: none; }
+  .turn { display: none; }
   .feature > div { grid-template-rows: 1fr; }
 }
 @media (max-height: 610px) and (min-width: 760px) {
-  .reel[data-still="false"] { height: 1400px; }
+  .reel[data-still="false"] { height: max(1650px,390svh); }
   .reel[data-still="false"] + .workspace { margin-top: calc(-100svh + 72px); }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -153,7 +153,19 @@ export function buildTile(canvas: HTMLCanvasElement) {
     group.add(part);
     return part;
   });
-  const core = plate(0.215, 0.07, 0.02, ceramic, 0.19);
+  const enamel = ceramic.clone();
+  const core = plate(0.215, 0.07, 0.02, enamel, 0.19);
+  // The contact rails sit inside the housing, visible only as it opens.
+  const pins=new T.InstancedMesh(new RoundedBoxGeometry(.023,.085,.046,2,.008),silver,44);
+  const pin=new T.Matrix4();
+  for(let n=0;n<44;n++){
+    const a=(n%11-5)*.098;
+    const b=n%22<11?-.78:.78;
+    pin.makeRotationZ(n<22?0:Math.PI/2);
+    pin.setPosition(n<22?a:b,n<22?b:a,0);
+    pins.setMatrixAt(n,pin);
+  }
+  group.add(pins);
   core.scale.y = 2.25;
   let w = 0,
     h = 0;
@@ -169,13 +181,15 @@ export function buildTile(canvas: HTMLCanvasElement) {
       camera.updateProjectionMatrix();
     }
     const distance = h / (Math.tan((camera.fov * Math.PI) / 360) * p.size);
-    camera.position.z = distance * (1 - p.dive) + 0.29 * p.dive;
+    // Constant ratios of distance give a steady apparent speed near the lens.
+    camera.position.z = distance * Math.pow(0.56 / distance, p.dive);
     // Shift the optical centre instead of skewing the model on wide screens.
     camera.setViewOffset(w, h, w / 2 - p.x, h / 2 - p.y, w, h);
     group.rotation.set(p.pitch, p.yaw, p.roll, "YXZ");
-    back.position.z = -0.18 - p.open * 0.84;
-    line.position.z = -0.03 - p.open * 0.49;
-    frame.position.z = 0.001 - p.open * 0.24;
+    back.position.z = -0.18 - p.open * 1.04;
+    pins.position.z = -.05 - p.open * .81;
+    line.position.z = -0.03 - p.open * 0.63;
+    frame.position.z = 0.001 - p.open * 0.31;
     glyph.forEach((mesh, i) => {
       mesh.position.set(
         (i ? 1 : -1) * (0.22 * p.open + 0.95 * p.dive),
@@ -184,14 +198,16 @@ export function buildTile(canvas: HTMLCanvasElement) {
       );
     });
     core.position.set(0, p.dive * 1.7, 0.19 + 0.75 * p.open);
-    core.material = p.open > 0.1 ? blue : ceramic;
+    enamel.color.copy(ceramic.color).lerp(blue.color, T.MathUtils.smoothstep(p.open,0,.65));
+    enamel.emissive.copy(blue.emissive).multiplyScalar(p.open);
     renderer.render(scene, camera);
   }
   return {
     draw,
     dispose() {
       group.children.forEach((child) => (child as T.Mesh).geometry.dispose());
-      [ink, silver, blue, face, ceramic].forEach((m) => m.dispose());
+      pins.dispose();
+      [ink, silver, blue, face, ceramic,enamel].forEach((m) => m.dispose());
       env.dispose();
       renderer.dispose();
     },

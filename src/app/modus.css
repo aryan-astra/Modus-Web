@@ -1340,3 +1340,9 @@ html[data-quiet] {
 @media (prefers-reduced-motion: reduce) {
   .reel[data-still="false"] + .workspace { margin-top: 0; }
 }
+.identity {display:flex;align-items:center;gap:12px}
+.release-tag {font:500 13px/1.2 "Geist Variable",sans-serif;letter-spacing:-.01em;color:#345790;padding:9px 0;transition:color .4s}
+.release-tag:hover{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:970px){.identity{gap:7px}.release-tag{font-size:12px}}
+@media(min-width:760px) and (max-width:850px){.mast nav{left:53%;gap:14px}}
+@media(max-width:355px){.mast{padding-inline:16px}.mast .github svg:first-child{display:none}}

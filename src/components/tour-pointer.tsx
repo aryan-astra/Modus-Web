@@ -1,4 +1,5 @@
 "use client";
+import {paceTour} from "./pace-tour";
 import {
   createContext,
   useContext,
@@ -101,10 +102,12 @@ export function TourStage({ children }: { children: ReactNode }) {
     function start() {
       cleanup?.();
       if (motion.matches) return;
+      const stopPacing = paceTour();
       const flight = startFlight(surface.current!, tour.cues);
       const remove = tour.listen(flight.wake);
       cleanup = () => {
         remove();
+        stopPacing();
         flight.stop();
       };
     }

@@ -350,7 +350,6 @@
 .file-types {
   gap: clamp(12px, 1.5vw, 27px);
   margin: 24px 0;
-  border-bottom: 1px solid #fff2;
 }
 .file-types button {
   align-self: stretch;

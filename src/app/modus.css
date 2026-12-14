@@ -382,7 +382,8 @@ html[data-quiet] {
 .turns p {
   margin-bottom: 23px;
 }
-.turns p:nth-of-type(odd) {
+.turns .workspace-prompt {
+  width: fit-content;
   background: #2d2e33;
   padding: 11px 16px;
   max-width: 85%;

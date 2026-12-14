@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, type CSSProperties } from "react";
 import { ArrowDownToLine, ChevronDown, X } from "lucide-react";
 import "./workspace-activity.css";
 
-const model = "GPT-5.2";
+import { sampleModel as model } from "./brand";
 
 function UsageRing({
   percent,

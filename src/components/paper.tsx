@@ -7,7 +7,7 @@ import { Check, Printer } from "lucide-react";
 const formats = ["Digest", "Folio", "Blueprint"] as const;
 type PdfLayout = (typeof formats)[number];
 const title = "First Light";
-const model = "GPT-6";
+import { sampleModel as model } from "./brand";
 const date = "2026-12-14";
 const printDate = "Dec 14, 2026";
 const turns = [

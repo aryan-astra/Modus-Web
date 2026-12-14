@@ -76,7 +76,7 @@ html[data-quiet]{scroll-behavior:auto}
 
 .opening h1{letter-spacing:-.077em}
 .opening h1 em{letter-spacing:-.042em}
-.reel:not([data-still=true])+.workspace{margin-top:-90svh;--entry:0}
+.reel[data-still=false]+.workspace{margin-top:-90svh}
 .workspace{position:relative;display:grid;grid-template-columns:38% 55%;justify-content:space-between;align-items:center;background:#0c0d11;color:#fff;padding:clamp(96px,15svh,180px) 7.5%;min-height:100svh;opacity:var(--entry,1)}
 .modus h2,.inner h1{font-size:clamp(54px,5.85vw,116px);line-height:1;letter-spacing:-.072em;font-weight:510}
 .modus h2 em{font-size:1.09em}
@@ -96,7 +96,7 @@ html[data-quiet]{scroll-behavior:auto}
 .desk aside strong{font-size:18px;letter-spacing:-.04em;display:block;margin-bottom:17px}
 .desk aside :is(span,label,small,button),.bar button,.turns small,.bulk :is(span,button,a),.meter b{display:flex;align-items:center;gap:8px}
 .desk aside :is(span,label,small,button){min-height:32px;white-space:nowrap;overflow:hidden}
-.desk aside label{cursor:pointer}
+.desk aside label{cursor:pointer}.desk:has(.bulk) aside{padding-bottom:105px}
 .desk aside :is(label,button):hover,.bar button:hover,.bulk :is(button,a):hover{color:#90b3ff}
 .desk aside input{accent-color:#658fff}
 .tools[data-compact=true]{display:flex;gap:17px}
@@ -194,7 +194,7 @@ html[data-quiet]{scroll-behavior:auto}
 .end nav{display:flex;gap:26px;flex-wrap:wrap;font-weight:530;font-size:15px}
 .end nav a:hover{color:var(--blue)}
 .end small{width:100%;color:#485571}
-[data-quiet] .modus :is(.desk,.stack,.wafer,.sheets,.pixels i){transform:revert-layer!important}
+[data-quiet] .modus :is(.desk,.stack,.wafer,.sheets,.pixels i){transform:none!important}
 [data-quiet] .modus .stack{transform:rotateX(56deg) rotateZ(-39deg)!important}
 [data-quiet] .modus .wafer:first-child{transform:translateZ(.34em)!important}
 [data-quiet] .modus .wafer:last-child{transform:translateZ(-.34em)!important}
@@ -209,4 +209,5 @@ html[data-quiet]{scroll-behavior:auto}
  .last{padding-block:82px}.end nav{gap:16px;font-size:14px}
 }
 @media print{.modus .inside{display:none}}
+
 

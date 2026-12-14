@@ -7,7 +7,7 @@ export function runStudio(root: HTMLElement, still:boolean){
   const get=<T extends HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
   const field=get<HTMLCanvasElement>(".current"), canvas=get<HTMLCanvasElement>(".tile"), stage=get(".view");
   const model=get(".substitute"), surface=get(".turn"), title=get(".opening"), portal=get(".portal");
-  const hint=get(".scrollcue");
+  const hint=get(".scrollcue"), toggle=get(".motion-toggle");
   const next=root.nextElementSibling as HTMLElement;
   const clamp=(a:number)=>Math.max(0,Math.min(1,a));
   function smooth(a:number){const v=clamp(a);return v*v*(3-2*v)}
@@ -53,6 +53,7 @@ export function runStudio(root: HTMLElement, still:boolean){
     const entry=still?1:smooth((value-.79)/.18);
     next.style.setProperty("--entry",String(entry));
     next.inert=entry<.08;
+    toggle.inert=value>.4;
     wake();
   }
   function move(e:PointerEvent){
@@ -71,7 +72,7 @@ export function runStudio(root: HTMLElement, still:boolean){
     surface.addEventListener("pointerdown",grab);
     surface.addEventListener("lostpointercapture",release);
   }
-  resize();
+  resize(); update(0);
   gsap.registerPlugin(ScrollTrigger);
   const ctx=gsap.context(()=>{
     if(!still){
@@ -96,5 +97,6 @@ export function runStudio(root: HTMLElement, still:boolean){
     model.style.opacity="1";canvas.style.opacity="0";
   };
 }
+
 
 

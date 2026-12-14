@@ -3,10 +3,13 @@ import path from "path";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   turbopack: {
     root: path.resolve(__dirname),
   },
 };
 
 export default nextConfig;
+
 

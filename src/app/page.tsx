@@ -1,21 +1,5 @@
-import Header from "@/components/sections/header";
-import Hero from "@/components/sections/hero";
-import Features from "@/components/sections/features";
-import Architecture from "@/components/sections/architecture";
-import Privacy from "@/components/sections/privacy";
-import Footer from "@/components/sections/footer";
-
+import { Header } from "@/components/header";
+import { Hero } from "@/components/studio/hero";
 export default function Home() {
-  return (
-    <>
-      <Header />
-      <main>
-        <Hero />
-        <Features />
-        <Architecture />
-        <Privacy />
-      </main>
-      <Footer />
-    </>
-  );
+  return <div className="modus"><Header/><main><Hero/></main></div>;
 }

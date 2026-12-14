@@ -8,21 +8,25 @@ export function runStudio(root: HTMLElement, still:boolean){
   const field=get<HTMLCanvasElement>(".current"), canvas=get<HTMLCanvasElement>(".tile"), stage=get(".view");
   const model=get(".substitute"), surface=get(".turn"), title=get(".opening"), portal=get(".portal");
   const hint=get(".scrollcue"), toggle=get(".motion-toggle");
-  const next=root.nextElementSibling as HTMLElement;
+  const next=document.getElementById("features")!;
   const clamp=(a:number)=>Math.max(0,Math.min(1,a));
   function smooth(a:number){const v=clamp(a);return v*v*(3-2*v)}
   let tile:ReturnType<typeof buildTile>, gone=false,visible=true, drag=false, lastX=0;
   let wide=0,high=0, progress=0, tilt=0,turn=0,px=0,py=0,frame=0;
   const start=performance.now();
+  let previous=start;
   function draw(time:number){
     frame=0;
-    if(!visible || gone || !wide || !high || document.hidden)return;
+    if(!visible || gone || !wide || !high || document.hidden || progress>=.92)return;
+    const delta=Math.min(80,time-previous);
+    if(!still && progress===0 && !drag && Math.abs(turn)<.01 && delta<30){wake();return}
+    previous=time;
     const mobile=wide<760;
     const elapsed=still?0:(time-start)/1000;
     const born=still?1:smooth(elapsed/1.45);
-    const p=progress,center=smooth(p/.57), open=smooth((p-.1)/.38)*(1-smooth((p-.51)/.23)), dive=smooth((p-.66)/.34);
-    turn+=(tilt-turn)*.115;
-    if(!drag)tilt*=.91;
+    const p=progress,center=smooth(p/.57), open=smooth((p-.1)/.38)*(1-smooth((p-.51)/.23)), dive=smooth((p-.635)/.285);
+    turn+=(tilt-turn)*(1-Math.exp(-delta/138));
+    if(!drag)tilt*=Math.exp(-delta/172);
     const sway=born*(1-center);
     const pose:Pose={
       x:wide*(.5+(mobile?0:.226)*(1-center)),
@@ -49,11 +53,12 @@ export function runStudio(root: HTMLElement, still:boolean){
     title.style.opacity=String(1-exit); title.inert=exit>.85;
     hint.style.opacity=String(1-smooth(value/.11));hint.inert=value>.1;
     field.style.transform="translate3d("+(-value*7)+"%,"+(value*12)+"%,0) scale("+(1+value*.48)+")";
-    portal.style.opacity=String(smooth((value-.71)/.16));
-    const entry=still?1:smooth((value-.79)/.18);
+    portal.style.opacity=String(smooth((value-.815)/.105));
+    const entry=still?1:smooth((value-.834)/.138);
     next.style.setProperty("--entry",String(entry));
     next.inert=entry<.08;
     toggle.inert=value>.4;
+    toggle.style.opacity=String(1-exit);
     wake();
   }
   function move(e:PointerEvent){
@@ -78,7 +83,7 @@ export function runStudio(root: HTMLElement, still:boolean){
     if(!still){
       const state={p:0};
       gsap.to(state,{p:1,ease:"none",onUpdate:()=>update(state.p),scrollTrigger:{trigger:root,start:"top top",end:"bottom bottom",scrub:.32}});
-    }else update(0);
+    }
   },root);
   const lose=()=>{tile?.dispose();tile=undefined;canvas.style.opacity="0";model.style.opacity="1";wake()};
   canvas.addEventListener("webglcontextlost",lose);
@@ -88,7 +93,7 @@ export function runStudio(root: HTMLElement, still:boolean){
     if(tile){cancelAnimationFrame(frame);draw(performance.now());model.style.opacity="0";canvas.style.opacity="1"}
   }).catch(lose);
   return ()=>{
-    gone=true;cancelAnimationFrame(frame);ctx.revert();observer.disconnect();visibility.disconnect();tile?.dispose();
+    gone=true;ctx.revert();cancelAnimationFrame(frame);observer.disconnect();visibility.disconnect();tile?.dispose();
     document.removeEventListener("visibilitychange",wake);
     root.removeEventListener("pointermove",move);
     surface.removeEventListener("pointerdown",grab);
@@ -97,6 +102,3 @@ export function runStudio(root: HTMLElement, still:boolean){
     model.style.opacity="1";canvas.style.opacity="0";
   };
 }
-
-
-

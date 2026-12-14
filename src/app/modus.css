@@ -21,7 +21,7 @@ body:has(.modus){background:var(--paper);color:var(--ink)}
 .github:hover svg:last-child,.guide:hover svg{transform:translate(2px,-2px)}
 .menu{display:none}
 .reel{height:225svh;background:#f8faff}
-.reel[data-still=true]{height:100svh}
+.reel:not([data-still=false]){height:max(100svh,620px)}
 .view{position:sticky;top:0;overflow:hidden;height:max(620px,100svh);background:radial-gradient(ellipse 62% 88% at 87% 58%,#a3caff 0%,#e1efff 52%,transparent 87%),linear-gradient(155deg,#fcfcfb 15%,#f5f9ff 60%,#c2d7ff)}
 .air,.tile,.portal{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .current{width:100%;height:100%;transform-origin:68% 54%;animation:breathe 9s ease-in-out infinite alternate}
@@ -92,7 +92,7 @@ html[data-quiet]{scroll-behavior:auto}
 .theatre{perspective:1200px;position:relative;min-width:0}
 .theatre:before{content:"";position:absolute;inset:-18%;background:radial-gradient(ellipse,#254bd775,transparent 66%);pointer-events:none}
 .desk{border-radius:23px;position:relative;display:flex;background:#151619;border:1px solid #ffffff36;box-shadow:inset 0 2px 3px #ffffff12,0 40px 70px #0005;overflow:hidden;font:14px/1.5 "Geist Variable",sans-serif;letter-spacing:-.01em;height:clamp(440px,35vw,585px)}
-.desk aside{flex:none;background:#0b0c0e;width:34%;min-width:180px;border-right:1px solid #ffffff21;padding:20px 16px;font-size:13px;overflow:auto;scrollbar-width:thin;transition:margin .55s}
+.desk aside{flex:none;background:#0b0c0e;width:34%;min-width:180px;border-right:1px solid #ffffff21;padding:20px 16px;font-size:13px;overflow:auto;scrollbar-color:#454753 transparent;scrollbar-width:thin;transition:margin .55s}
 .desk aside strong{font-size:18px;letter-spacing:-.04em;display:block;margin-bottom:17px}
 .desk aside :is(span,label,small,button),.bar button,.turns small,.bulk :is(span,button,a),.meter b{display:flex;align-items:center;gap:8px}
 .desk aside :is(span,label,small,button){min-height:32px;white-space:nowrap;overflow:hidden}
@@ -137,7 +137,7 @@ html[data-quiet]{scroll-behavior:auto}
 .caption span{display:inline-block;width:7px;height:7px;border-radius:50%;background:#81ffc0;margin-right:6px}
 @media(max-width:1180px){
  .workspace{padding-inline:var(--gutter);grid-template-columns:40% 54%}
- .desk[data-side=false] aside{margin-left:-185px}
+ .desk[data-side=false] aside{margin-left:-185px;width:180px;visibility:hidden}
  .desk[data-side=true] aside{width:47%}
  .bar{padding:0 12px}
 }
@@ -247,4 +247,3 @@ html[data-quiet]{scroll-behavior:auto}
  .inner h1{font-size:clamp(52px,13vw,80px);margin-bottom:32px}
  .popup{padding:13px;font-size:13px}
 }
-

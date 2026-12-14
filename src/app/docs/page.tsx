@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { download,repo } from "@/components/brand";
@@ -42,7 +43,7 @@ export default function Guide(){
             <p>Choose <strong>Activity → Export chat</strong> for the conversation you’re reading. For a collection, select chats in the sidebar and choose <strong>Export</strong>. Modus can load the selected chats in the background. Keep ChatGPT open until it finishes.</p>
             <p>For PDF, choose Digest for a compact transcript, Folio for reading or Blueprint for numbered turns. Use the first page to check the layout. Select one combined file or separate files for multiple chats, then save as PDF in the print dialog.</p>
             <p>Markdown preserves headings and code. Plain text works in a basic editor. JSON keeps message roles. A context package prepares one conversation to copy into another tool. Review it before sharing.</p>
-            <a href="/#exports" className="guide">Compare PDF layouts <ArrowUpRight size={17}/></a>
+            <Link href="/#exports" className="guide">Compare PDF layouts <ArrowUpRight size={17}/></Link>
           </section>
           <section id="updates"><h2>Updates</h2>
             <p>The toolbar badge shows <strong>NEW</strong> when Modus finds a newer stable GitHub release. Select View release, download and extract the ZIP into your extension folder, then reload Modus on the extensions page and refresh ChatGPT. Installation is manual.</p>

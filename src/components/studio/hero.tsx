@@ -19,7 +19,7 @@ export function Hero(){
     const dispose=runStudio(root.current!,paused);
     return ()=>{dispose();document.documentElement.removeAttribute("data-quiet")};
   },[paused]);
-  return <section className="reel" data-still={paused??false} ref={root} aria-labelledby="title">
+  return <section className="reel" data-still={paused} ref={root} aria-labelledby="title">
     <div className="view">
       <div className="air" aria-hidden="true"><canvas className="current"/></div>
       <div className="substitute" aria-hidden="true"><Mark size={290}/></div>
@@ -38,4 +38,3 @@ export function Hero(){
     </div>
   </section>;
 }
-

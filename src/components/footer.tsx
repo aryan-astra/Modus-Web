@@ -7,6 +7,7 @@ export function Footer() {
       <nav aria-label="Footer">
         <a href="/docs">Docs</a>
         <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
         <a href={repo + "/issues"}>Report an issue</a>
       </nav>
       <small>

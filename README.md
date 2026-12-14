@@ -19,7 +19,8 @@ Open [localhost:3000](http://localhost:3000). To check a production build, run `
 | --- | --- |
 | `/` | Scroll through the Modus mark, try chat controls, print a sample and explore how the extension works. |
 | `/docs` | Install, try the settings panel, export chats and update the extension. |
-| `/privacy` | Read how the extension handles data, storage and release checks. |
+| `/privacy` | Read how the extension handles messages, local copies, removal and release checks. |
+| `/terms` | Review account actions, export limitations, updates and the extension license. |
 | `/og` | Browse the archived ChatGPT++ 3.5.0 homepage, with its own [guide](src/app/og/docs/page.tsx) and privacy page. |
 
 ## Design and development

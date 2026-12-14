@@ -9,9 +9,6 @@
 .work-rail .workspace {
   opacity: 1;
 }
-.mobile-story {
-  display: none;
-}
 .journey .desk aside,
 .journey .turns {
   scrollbar-width: none;
@@ -61,35 +58,11 @@
 .desk .turns .transcript {
   display: flow-root;
 }
-.workspace[data-scene="3"] .transcript {
-  animation: history 3.6s cubic-bezier(0.22, 0.6, 0.23, 1) both;
-}
-@keyframes history {
-  from {
-    transform: translateY(-33%);
-    opacity: 0.42;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
 .desk .turns p:nth-of-type(odd) {
   margin-top: 8px;
 }
 .workspace .bar button:first-child {
   max-width: 62%;
-}
-.feature button {
-  transition: color 0.5s;
-}
-.feature[data-on="true"] button svg {
-  animation: feature-sign 0.7s both;
-}
-@keyframes feature-sign {
-  from {
-    transform: rotate(-90deg);
-  }
 }
 @media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .journey {
@@ -110,13 +83,6 @@
   .journey .workspace .turns {
     overflow: hidden;
   }
-  .journey .workspace .chapter h2 {
-    margin-bottom: clamp(18px, 4svh, 48px);
-    font-size: clamp(46px, min(5.7vw, 9svh), 112px);
-  }
-  .workspace .feature button {
-    padding: clamp(11px, 1.95svh, 24px) 0;
-  }
   .workspace .desk {
     height: clamp(355px, 68svh, 580px);
   }
@@ -128,59 +94,14 @@
   }
 }
 @media (max-width: 759px) {
-  .workspace .chapter .feature {
-    display: none;
-  }
-  .mobile-story {
-    display: block;
-  }
-  .mobile-story > div {
-    display: flex;
-    justify-content: space-between;
-    border-bottom: 1px solid #fff3;
-  }
-  .mobile-story button {
-    font-size: clamp(13px, 3.6vw, 17px);
-    color: #adb4c2;
-    letter-spacing: -0.025em;
-    padding: 10px 0;
-    border-bottom: 2px solid transparent;
-  }
-  .mobile-story button[aria-pressed="true"] {
-    border-color: #a3c3ff;
-    color: white;
-  }
-  .mobile-story p {
-    font-size: clamp(14px, 1.93svh, 17px);
-    color: #c0c6d3;
-    min-height: 6em;
-    margin-top: 13px;
-    line-height: 1.44;
-    animation: float-in 0.78s both;
-  }
   .work-rail .workspace {
     padding-block: clamp(15px, 3.5svh, 48px);
-  }
-  .work-rail .workspace .chapter h2 {
-    font-size: clamp(38px, 5.6svh, 61px);
-    margin-bottom: 8px;
   }
   .workspace .theatre {
     margin-top: 10px;
   }
   .work-rail .workspace .desk {
     height: clamp(310px, calc(100svh - 363px), 470px);
-  }
-  .desk .meter {
-    padding: 12px;
-    top: 48px;
-  }
-  .meter div,
-  .meter button {
-    min-height: 34px;
-  }
-  .meter b {
-    margin-bottom: 7px;
   }
   .bar {
     height: 48px;
@@ -196,12 +117,6 @@
   .journey > section {
     top: 0;
     padding-block: 18px;
-  }
-  .work-rail .chapter h2 {
-    display: none;
-  }
-  .workspace .feature p {
-    font-size: 14px;
   }
 }
 @media print {

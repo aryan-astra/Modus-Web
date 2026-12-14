@@ -10,17 +10,24 @@ const links = [
   ["Docs", "/docs"],
 ];
 
+// Both the directory and masthead show the same tag.
+let pending:Promise<string|null>|undefined;
+function readTag(){
+  return pending??=fetch("/api/release").then(async response=>{
+    if(!response.ok)return null;
+    return (await response.json()).tag as string|null;
+  }).finally(()=>{pending=undefined});
+}
+
 export function Release() {
   const [tag, setTag] = useState("");
   useEffect(() => {
-    const controller = new AbortController();
+    let active=true;
     async function check() {
       if (document.hidden) return;
       try {
-        const response = await fetch("/api/release", {
-          signal: controller.signal,
-        });
-        if (response.ok) setTag((await response.json()).tag);
+        const latest=await readTag();
+        if(active&&latest)setTag(latest);
       } catch {
         // Leave the release link available when offline.
       }
@@ -29,7 +36,7 @@ export function Release() {
     const timer = window.setInterval(check, 300000);
     document.addEventListener("visibilitychange", check);
     return () => {
-      controller.abort();
+      active=false;
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", check);
     };

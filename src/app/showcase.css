@@ -274,7 +274,7 @@
 .showcase .work-rail[inert] {
   pointer-events: none;
 }
-.showcase .workspace .bar button:first-child {
+.showcase .workspace .bar > button:first-child {
   min-width: 0;
 }
 .workspace .local-save {
@@ -303,7 +303,7 @@
   .workspace .bar {
     gap: 5px;
   }
-  .workspace .bar button:first-child {
+  .workspace .bar > button:first-child {
     font-size: 11px;
   }
 }

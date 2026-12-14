@@ -302,7 +302,7 @@ html[data-quiet] {
   display: block;
   margin-bottom: 17px;
 }
-.desk aside :is(span, label, small, button), .bar button, .turns small, .bulk :is(span, button, a) {
+.desk aside :is(span, label, small, button), .bar > button, .turns small, .bulk :is(span, button, a) {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -319,7 +319,7 @@ html[data-quiet] {
   padding-bottom: 105px;
 }
 .desk aside :is(label, button):hover,
-.bar button:hover,
+.bar > button:hover,
 .bulk :is(button, a):hover {
   color: #90b3ff;
 }
@@ -355,12 +355,12 @@ html[data-quiet] {
   padding: 0 17px;
   font-weight: 530;
 }
-.bar button:first-child {
+.bar > button:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.bar button:nth-child(2) {
+.bar > button:nth-child(2) {
   background: #ffffff12;
   padding: 7px 10px;
   border-radius: 12px;
@@ -477,7 +477,7 @@ html[data-quiet] {
     gap: 10px;
     font-size: 12px;
   }
-  .bar button {
+  .bar > button {
     gap: 5px;
     font-size: 12px;
   }

@@ -1,6 +1,5 @@
 .paper-rail .papers {
   --wash: #a8c8ff;
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
   align-items: center;
@@ -478,7 +477,6 @@
   .modus:has(.paper-rail) > :not(main),
   .modus > main:has(.paper-rail) > :not(.paper-rail),
   .paper-info,
-  .paper-rail .tour-pointer,
   .sheet[aria-hidden="true"],
   .paper-magnifier {
     display: none !important;

@@ -61,7 +61,7 @@
 .desk .turns p:nth-of-type(odd) {
   margin-top: 8px;
 }
-.workspace .bar button:first-child {
+.workspace .bar > button:first-child {
   max-width: 62%;
 }
 @media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
@@ -106,7 +106,7 @@
   .bar {
     height: 48px;
   }
-  .workspace .bar button:first-child {
+  .workspace .bar > button:first-child {
     max-width: 100%;
   }
   .desk aside :is(span, label, small, button) {

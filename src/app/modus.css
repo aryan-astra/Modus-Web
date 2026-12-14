@@ -1326,3 +1326,17 @@ html[data-quiet] {
     font-size: 13px;
   }
 }
+
+@media (scripting: none) {
+  .reel { height: max(100svh, 680px); }
+  .reel[data-still="false"] + .workspace { margin-top: 0; }
+  .motion-toggle, .turn { display: none; }
+  .feature > div { grid-template-rows: 1fr; }
+}
+@media (max-height: 610px) and (min-width: 760px) {
+  .reel[data-still="false"] { height: 1400px; }
+  .reel[data-still="false"] + .workspace { margin-top: calc(-100svh + 72px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel[data-still="false"] + .workspace { margin-top: 0; }
+}

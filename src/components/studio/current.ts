@@ -17,7 +17,7 @@ type Curve = [
   number,
 ];
 export function paintCurrent(canvas: HTMLCanvasElement) {
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) return;
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
@@ -37,14 +37,14 @@ export function paintCurrent(canvas: HTMLCanvasElement) {
     const grad = c.createLinearGradient(0, 0, 0, colors.length * 100);
     colors.forEach((v, i) => grad.addColorStop(i / (colors.length - 1), v));
     c.fillStyle = grad;
-    c.fillRect(0, 0, 1, colors.length * 100);
+    c.fillRect(0, 0, 4, colors.length * 100);
     const palette = c.getImageData(
       0,
       0,
       1,
       Math.floor((colors.length * 100 * canvas.height) / 960),
     ).data;
-    c.clearRect(0, 0, 2, colors.length * 100 + 2);
+    c.clearRect(0, 0, 6, colors.length * 100 + 2);
     const draw = (t: number, reverse = false) => {
       const v = a.map((x, i) => x + (b[i] - x) * t);
       if (reverse) {

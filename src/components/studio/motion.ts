@@ -8,6 +8,7 @@ export function runStudio(root: HTMLElement, still:boolean){
   const field=get<HTMLCanvasElement>(".current"), canvas=get<HTMLCanvasElement>(".tile"), stage=get(".view");
   const model=get(".substitute"), surface=get(".turn"), title=get(".opening"), portal=get(".portal");
   const hint=get(".scrollcue");
+  const next=root.nextElementSibling as HTMLElement;
   const clamp=(a:number)=>Math.max(0,Math.min(1,a));
   function smooth(a:number){const v=clamp(a);return v*v*(3-2*v)}
   let tile:ReturnType<typeof buildTile>, gone=false,visible=true, drag=false, lastX=0;
@@ -48,7 +49,10 @@ export function runStudio(root: HTMLElement, still:boolean){
     title.style.opacity=String(1-exit); title.inert=exit>.85;
     hint.style.opacity=String(1-smooth(value/.11));hint.inert=value>.1;
     field.style.transform="translate3d("+(-value*7)+"%,"+(value*12)+"%,0) scale("+(1+value*.48)+")";
-    portal.style.opacity=String(smooth((value-.82)/.17));
+    portal.style.opacity=String(smooth((value-.71)/.16));
+    const entry=still?1:smooth((value-.79)/.18);
+    next.style.setProperty("--entry",String(entry));
+    next.inert=entry<.08;
     wake();
   }
   function move(e:PointerEvent){
@@ -92,4 +96,5 @@ export function runStudio(root: HTMLElement, still:boolean){
     model.style.opacity="1";canvas.style.opacity="0";
   };
 }
+
 

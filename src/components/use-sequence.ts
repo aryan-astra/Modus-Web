@@ -20,7 +20,7 @@ export function useSequence(count: number, onChange: (step: number) => void) {
         ease: "none",
         scrollTrigger: {
           trigger: area,
-          start: "top 70px",
+          start: "top 102px",
           end: "bottom bottom",
           scrub: 0.84,
           invalidateOnRefresh: true,
@@ -28,7 +28,7 @@ export function useSequence(count: number, onChange: (step: number) => void) {
         onUpdate: () => {
           const step = Math.min(count - 1, Math.floor(state.p * count));
           area.style.setProperty("--journey", String(state.p));
-          if (state.p === 0) { previous = -1;return; }
+          if (state.p === 0 && previous === 0) {previous=-1;return;}
           if (step !== previous) {
             previous = step;
             enter(step);

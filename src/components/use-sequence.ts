@@ -1,0 +1,34 @@
+"use client";
+import { useEffect, useEffectEvent, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+// Each full-screen stage stays in the normal document. Only update React
+// at a chapter boundary so a click can override the current scene.
+export function useSequence(count:number, onChange:(step:number)=>void){
+  const rail=useRef<HTMLDivElement>(null);
+  const enter=useEffectEvent(onChange);
+  useEffect(()=>{
+    gsap.registerPlugin(ScrollTrigger);
+    const area=rail.current!;
+    const media=gsap.matchMedia();
+    media.add("screen and (prefers-reduced-motion: no-preference)",()=>{
+      const state={p:0};
+      let previous=0;
+      gsap.to(state,{
+        p:1,ease:"none",
+        scrollTrigger:{trigger:area,start:"top 70px",end:"bottom bottom",scrub:.84,invalidateOnRefresh:true},
+        onUpdate:()=>{
+          const step=Math.min(count-1,Math.floor(state.p*count));
+          area.style.setProperty("--journey",String(state.p));
+          if(step!==previous){
+            previous=step;
+            enter(step);
+          }
+        }
+      });
+    });
+    return ()=>media.revert();
+  },[count]);
+  return rail;
+}

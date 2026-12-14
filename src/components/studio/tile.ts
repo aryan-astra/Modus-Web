@@ -16,6 +16,19 @@ const faceFront = 0.16;
 const lockAt = 0.714;
 const exitAt = 0.824;
 
+// Corner coordinates, signed bank, first appearance and contact. Each new
+// launch waits for a slot in the three-layer procession, not the entire stack.
+const routes = [
+  { x: -1, y: 1, bank: 0.86, start: 0.163, land: 0.292 },
+  { x: 1, y: -1, bank: -0.94, start: 0.176, land: 0.346 },
+  { x: 1, y: 1, bank: 1.17, start: 0.201, land: 0.394 },
+  { x: -1, y: -1, bank: -1.25, start: 0.292, land: 0.444 },
+  { x: -1, y: 1, bank: 0.93, start: 0.346, land: 0.499 },
+  { x: 1, y: -1, bank: 1.23, start: 0.394, land: 0.541 },
+  { x: 1, y: 1, bank: -0.98, start: 0.444, land: 0.593 },
+  { x: -1, y: -1, bank: 0.87, start: 0.499, land: 0.65 },
+];
+
 function roundedPath(path: T.Path, size: number, radius: number) {
   const edge = size / 2;
   path.moveTo(-edge + radius, -edge);
@@ -190,15 +203,15 @@ export function buildTile(canvas: HTMLCanvasElement) {
   cobalt.color.setHex(0x255be7);
   cobalt.emissiveIntensity = 0.54;
   const designs = [
-    // Depth, width, finish, aperture, approach side and vertical offset.
-    [0.11, 1.97, graphite, 0, -1, -0.55],
-    [0.055, 1.99, alloy, 1.52, 1, 0.42],
-    [0.074, 1.94, cobalt, 0, -1, 0.68],
-    [0.067, 1.99, graphite, 1.45, 1, -0.4],
-    [0.048, 1.93, alloy, 0, 1, 0.64],
-    [0.041, 1.96, seam, 1.62, -1, -0.52],
-    [0.072, 2, alloy, 1.68, 1, -0.55],
-    [0.084, 1.95, face, 0, -1, 0.44],
+    // Depth, width, finish and aperture.
+    [0.11, 1.97, graphite, 0],
+    [0.055, 1.99, alloy, 1.52],
+    [0.074, 1.94, cobalt, 0],
+    [0.067, 1.99, graphite, 1.45],
+    [0.048, 1.93, alloy, 0],
+    [0.041, 1.96, seam, 1.62],
+    [0.072, 2, alloy, 1.68],
+    [0.084, 1.95, face, 0],
   ] as const;
   let bottom = faceFront - designs.reduce((sum, [depth]) => sum + depth, 0);
   for (const [depth, width, material, opening] of designs) {
@@ -310,8 +323,10 @@ export function buildTile(canvas: HTMLCanvasElement) {
   backdrop.frustumCulled = false;
   scene.add(backdrop);
 
-  const arrivals = [0.287, 0.346, 0.39, 0.444, 0.499, 0.54, 0.593, 0.65];
   const lateral = new T.Vector3();
+  const inverse = new T.Quaternion();
+  const eye = new T.Vector3();
+  const ray = new T.Vector3();
   let w = 0;
   let h = 0;
   // The final click starts a single clock-driven pulse. Keep rendering only
@@ -352,54 +367,86 @@ export function buildTile(canvas: HTMLCanvasElement) {
       pulse.uniforms.cells.value = Math.min(86, Math.max(38, span / 11));
       pulse.uniforms.frameRatio.value.set(w / span, h / span);
     }
-    // Match the white stroke to the receding HTML until the directory ink fades.
-    const focal = h / (2 * Math.tan((camera.fov * Math.PI) / 360));
-    const distance =
-      centerStrokeFront + (focal * centerStrokeWidth) / p.centerWidth;
-    camera.position.z =
-      0.161 + (distance - 0.161) * Math.pow(0.22 / (distance - 0.161), p.dive);
-
     const t = p.progress;
     const step = (from: number, to: number) =>
       T.MathUtils.smoothstep(t, from, to);
-    const orbit = step(0.18, 0.34) * (1 - step(0.626, lockAt));
+    // The white stroke rises above the entire flight path. Follow it with
+    // the camera until the last ink of the directory has faded.
+    const clearance = 0.58 * step(0.12, 0.208) * (1 - step(0.58, 0.71));
+    const focal = h / (2 * Math.tan((camera.fov * Math.PI) / 360));
+    const distance =
+      centerStrokeFront +
+      (focal * centerStrokeWidth) / p.centerWidth +
+      clearance * (1 - step(0.212, 0.296));
+    camera.position.z =
+      0.161 + (distance - 0.161) * Math.pow(0.22 / (distance - 0.161), p.dive);
+
+    const orbit = step(0.18, 0.33) * (1 - step(0.626, lockAt));
+    const pan = Math.cos((t - 0.31) * 18);
     const settle = step(lockAt, 0.725) - step(0.725, 0.755);
     assembly.rotation.set(
-      0.68 * orbit + 0.025 * settle,
-      -0.51 * orbit + p.tilt,
-      -0.115 * orbit - 0.013 * settle,
+      (0.49 - 0.1 * pan) * orbit + 0.025 * settle,
+      -0.42 * orbit * pan + p.tilt,
+      -0.13 * orbit * Math.sin((t - 0.19) * 18) - 0.013 * settle,
       "YXZ",
     );
 
-    // Each plate enters its own depth plane from a side. Twist in that
-    // plane so the corners cannot cut through the already seated layers.
-    // Convert screen travel into distance along the rotated layer. Without
-    // perspective compensation, the far edge pops into view on wide screens.
+    // Project the corner paths onto the rotating stack. A phone and a wide
+    // monitor see the same arc even though their frustums differ.
+    inverse.copy(assembly.quaternion).invert();
+    eye.copy(camera.position).applyQuaternion(inverse);
     lateral.set(1, 0, 0).applyQuaternion(assembly.quaternion);
     const halfWidth = w / (2 * focal);
+    const halfHeight = h / (2 * focal);
     function sideOffset(side: number, travel: number) {
       const edge =
         halfWidth * camera.position.z + 1.75 * Math.hypot(1, halfWidth);
       const perspective = lateral.x + side * halfWidth * lateral.z * travel;
       return (side * travel * edge) / Math.max(0.22, perspective);
     }
+    let air = 0;
     layers.forEach((layer, index) => {
-      const [, , , , side, rise] = designs[index];
-      const contact = arrivals[index];
-      const cover = arrivals[index + 1] ?? lockAt;
+      const { x, y, bank, start, land } = routes[index];
+      const cover = routes[index + 1]?.land ?? lockAt;
       const print = circuits[index];
       print.opacity = 1 - step(cover - 0.043, cover - 0.014);
       print.visible = !!print.map && print.opacity > 0;
-      const from = contact - (index % 3 === 0 ? 0.089 : 0.076);
-      const slide = 1 - step(from, contact - 0.015);
-      const gap = magneticGap(t, contact - 0.02, contact);
-      layer.visible = t > from;
-      layer.position.set(
-        sideOffset(side, slide),
-        rise * slide,
-        (0.162 + index * 0.013) * gap,
+      layer.visible = t > start;
+      if (!layer.visible) return;
+
+      // Each banked corner needs up to 0.08 units on either side. Accumulate
+      // the clearances so the last few degrees unwind before magnetic contact.
+      const gap =
+        0.7 * (1 - step(land - 0.082, land)) +
+        0.3 * magneticGap(t, land - 0.023, land);
+      air += 0.193 * gap;
+      const travel = T.MathUtils.clamp(
+        (t - start) / (land - start - 0.012),
+        0,
+        1,
       );
-      layer.rotation.z = slide * (side * 0.46 + rise * 0.41);
+      const entry = 1 - Math.sin((Math.min(1, travel / 0.47) * Math.PI) / 2);
+      const glide = 1 - T.MathUtils.smoothstep(travel, 0.34, 1);
+      const curve = Math.sin(Math.PI * travel) * bank;
+      const overscan = 1.62 / (camera.position.z - air);
+      const sx =
+        x * (0.64 + entry * (0.44 + overscan / halfWidth)) + y * curve * 0.16;
+      const sy =
+        y * (0.45 + entry * (0.61 + overscan / halfHeight)) - x * curve * 0.21;
+      ray.set(sx * halfWidth, sy * halfHeight, -1).applyQuaternion(inverse);
+      const distance = (eye.z - air) / Math.max(0.22, -ray.z);
+      layer.position.set(
+        (eye.x + distance * ray.x) * glide,
+        (eye.y + distance * ray.y) * glide,
+        air,
+      );
+      const bankAngle = gap * 0.08 * Math.sin(2 * Math.PI * travel);
+      layer.rotation.set(
+        index % 2 ? bankAngle : 0,
+        index % 2 ? 0 : bankAngle,
+        bank * glide * (0.91 - travel + 0.16 * Math.cos(2 * Math.PI * travel)),
+        "ZXY",
+      );
     });
 
     const markTravel = 1 - step(0.637, 0.697);
@@ -422,11 +469,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
 
     const lift = step(exitAt + 0.01, 0.886);
     core.visible = t < 0.93;
-    core.position.set(
-      0,
-      1.25 * lift,
-      0.195 + 0.34 * lift + 0.33 * step(0.18, 0.265) * (1 - step(0.657, 0.71)),
-    );
+    core.position.set(0, 1.25 * lift, 0.195 + 0.34 * lift + clearance);
     core.rotation.x = 0.93 * lift;
     enamel.emissive.setScalar(1 - step(0.16, 0.34));
 

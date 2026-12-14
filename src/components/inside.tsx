@@ -9,7 +9,7 @@ import { Mark, repo, download } from "./brand";
 const layers = [
   [
     "ChatGPT",
-    "ChatGPT sends a reply. Modus reads the model and usage details included with it. Missing values stay blank.",
+    "ChatGPT sends a reply. Modus reads the model and usage details included with it. When a value is missing, Modus leaves it unreported.",
   ],
   [
     "Modus",
@@ -17,7 +17,7 @@ const layers = [
   ],
   [
     "Local storage",
-    "Your settings stay in the browser. Modus saves a local copy of each chat you open only if you enable Save transcripts.",
+    "Your settings stay in the browser. Turn on Save transcripts to keep local copies of opened chats for export.",
   ],
 ];
 
@@ -176,8 +176,8 @@ export function Inside() {
               <em>yours.</em>
             </h2>
             <p>
-              Modus processes chats in your browser. It checks GitHub for
-              updates without sending your messages.
+              Modus prepares exports in your browser. It can load selected
+              chats from ChatGPT. Update checks send no messages to GitHub.
             </p>
             <a className="guide" href="/privacy">
               Read the privacy policy

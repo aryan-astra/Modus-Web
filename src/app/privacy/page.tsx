@@ -10,28 +10,35 @@ export const metadata = {
 const policy = [
   [
     "chat",
-    "Reading a chat",
-    "On chatgpt.com and chat.openai.com, Modus reads the page and metadata from responses ChatGPT already loads. It uses these to show information such as the reported model, token counts and usage limits. Modus has no analytics service or server that receives your conversations.",
+    "What Modus reads",
+    "On chatgpt.com and chat.openai.com, Modus reads the page and observes responses the site loads. These can include chat titles, messages, timestamps, model and usage fields, plan details, attachment limits and the status of memory and custom instructions. Activity shows what ChatGPT reports. Processing happens in your browser. Modus has no analytics service or server for your conversations.",
   ],
   [
     "storage",
-    "On your device",
-    "Settings and update status are stored locally in your browser. Modus can read earlier synced preferences when migrating settings. Save transcripts is off by default. If enabled, it keeps local copies of opened conversations. Turning it off stops new saves. Removing the extension clears its local storage. Files you exported remain wherever you saved them.",
+    "Local copies and retention",
+    "Modus stores settings and release status in your browser profile. It can read older synced preferences to fill in missing settings. Save transcripts is off by default. When enabled, Modus can save a copy of an opened chat, including its ID, title, messages and capture time. Anyone with access to this browser profile may be able to access those copies.",
+    "Turning the switch off stops new saves. It does not erase old ones. Modus only offers copies less than 90 days old as export backups. This is a limit on reuse, not an automatic deletion schedule.",
   ],
   [
     "actions",
-    "Chat actions and export",
-    "Rename, archive and delete use ChatGPT’s own controls and affect your account. To export selected conversations, Modus may load them from ChatGPT in the background using your existing session. It prepares the files in your browser. If a live conversation is unavailable, you can choose a saved local copy when one exists.",
+    "Chat actions and exports",
+    "Renaming, archiving and deleting use ChatGPT’s controls and change your account. An export reads the current page or loads selected conversations from ChatGPT with your existing session. You may see a temporary background tab. You can allow a saved transcript as a fallback when a live chat is unavailable.",
+    "Modus prepares exports locally. Your clipboard, download location and print destination may sync or send data elsewhere according to your device settings. Check the destination before saving sensitive conversations.",
+  ],
+  [
+    "removal",
+    "Removing data",
+    "Deleting a chat on ChatGPT does not erase exported files or local snapshots. Removing Modus clears its extension storage. Earlier versions could store chat logs in the site’s local storage. Clearing ChatGPT site data removes those legacy logs and may sign you out. Delete downloaded files and copies in other locations separately.",
   ],
   [
     "updates",
-    "Update checks",
-    "Modus periodically requests the latest public release from the GitHub API. It sends no chat content or account credentials with that request. GitHub receives ordinary connection information such as your IP address. You decide whether to install an update.",
+    "Release checks",
+    "The extension uses browser alarms to check GitHub for stable releases, normally every six hours. It requests public release metadata without credentials, chat content or an account identifier. GitHub receives connection information such as your IP address. You choose whether to download and install an update.",
   ],
   [
     "site",
     "This website",
-    "The interactive examples use fictional conversations. They do not connect to your account. The site serves its own fonts and graphics and includes no analytics scripts. The hosting provider processes requests to serve the site. External links take you to services with their own policies.",
+    "The tour uses fictional conversations and example metrics. It does not read your ChatGPT account. The site hosts its fonts and artwork locally, uses no analytics scripts and checks its own release endpoint for the latest GitHub version. Netlify processes requests to serve the hosted website. External sites have their own privacy policies.",
   ],
 ];
 
@@ -52,12 +59,19 @@ export default function Privacy() {
             ))}
           </nav>
           <article>
-            {policy.map(([id, title, text]) => (
+            <small>Updated December 15, 2026 · Modus 4.0.0</small>
+            {policy.map(([id, title, ...paragraphs]) => (
               <section key={id} id={id}>
                 <h2>{title}</h2>
-                <p>{text}</p>
+                {paragraphs.map((text) => <p key={text}>{text}</p>)}
               </section>
             ))}
+            <p>
+              See the privacy notices for{" "}
+              <a href="https://www.netlify.com/privacy/">Netlify</a>,{" "}
+              <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> and{" "}
+              <a href="https://openai.com/policies/privacy-policy/">OpenAI</a>.
+            </p>
             <p>
               Review the <a href={repo}>extension source</a> or{" "}
               <a href={repo + "/issues"}>ask a question on GitHub</a>. Avoid

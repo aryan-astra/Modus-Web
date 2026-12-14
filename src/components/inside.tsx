@@ -3,7 +3,6 @@ import {useSequence} from "./use-sequence";
 import { useRef, useState, useEffect } from "react";
 import {
   ArrowUpRight,
-  Download,
   Database,
   PanelsTopLeft,
   ShieldCheck,
@@ -169,20 +168,7 @@ export function Inside() {
           </a>
         </div>
       </section>
-      </div><section className="last">
-        <h2>
-          Meet <em>Modus.</em>
-        </h2>
-        <div className="cta">
-          <a className="pill" href={download}>
-            <Download size={19} />
-            Get Modus
-          </a>
-          <a className="guide" href="/docs">
-            Install guide <ArrowUpRight size={17} />
-          </a>
-        </div>
-      </section>
+      </div>
     </div>
   );
 }

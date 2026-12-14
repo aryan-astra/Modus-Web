@@ -98,3 +98,11 @@
  .paper-rail .sheets{max-width:none}
  .paper-rail .papers{position:static}
 }
+
+.signoff{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 42%,#fff 4%,#f5f9ff 43%,#c2dbff 100%);overflow:hidden}
+.signoff .last,.signoff .end{background:none;position:relative}
+.signoff .last{padding-block:clamp(132px,15vw,315px)}
+.signoff .last h2{letter-spacing:-.077em;font-weight:530}
+.signoff .end{background:linear-gradient(transparent,#edf5ffe8 68%);padding-top:6vw}
+.code-water{position:absolute;inset:0;height:100%;width:100%;pointer-events:none;mask-image:linear-gradient(black 75%,#0008 100%)}
+@media print{.signoff{display:none}}

@@ -78,7 +78,11 @@ export function buildTile(canvas: HTMLCanvasElement) {
   const camera = new T.PerspectiveCamera(35, 1, 0.02, 45);
   const studio = new RoomEnvironment();
   const pmrem = new T.PMREMGenerator(renderer);
-  const env = pmrem.fromScene(studio, 0.04);
+  // Broad studio reflections need fewer samples than the sharp circuit mask.
+  const compact = Math.min(canvas.clientWidth, canvas.clientHeight) < 600;
+  const env = pmrem.fromScene(studio, 0.04, 0.1, 100, {
+    size: compact ? 128 : 256,
+  });
   pmrem.dispose();
   studio.dispose();
   scene.environment = env.texture;
@@ -322,7 +326,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
       w = width;
       h = height;
       renderer.setPixelRatio(
-        Math.min(devicePixelRatio, 2, Math.sqrt(3700000 / (w * h))),
+        Math.min(devicePixelRatio, compact ? 1.75 : 2, Math.sqrt(2700000 / (w * h))),
       );
       renderer.setSize(w, h, false);
       camera.aspect = w / h;

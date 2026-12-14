@@ -93,17 +93,20 @@ void main(){
 }`;
 
 export function water(canvas: HTMLCanvasElement) {
-  const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
+  // The mesh covers the entire viewport. Its text is texture-filtered, so
+  // multisampling the outer edges of its triangles adds no visible detail.
+  const context = canvas.getContext("webgl2", { alpha: true, antialias: false });
   if (!context) return;
   const renderer = new T.WebGLRenderer({
     canvas,
     context,
     alpha: true,
-    antialias: true,
+    antialias: false,
   });
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(42, 1, 1, 5000);
-  const paper = new T.PlaneGeometry(1, 1, 154, 92);
+  const compact = canvas.clientWidth < 760;
+  const paper = new T.PlaneGeometry(1, 1, compact ? 72 : 154, compact ? 72 : 92);
   const ink = printCode();
   const uniforms = {
     ink: { value: ink },
@@ -160,7 +163,9 @@ export function water(canvas: HTMLCanvasElement) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+    renderer.setPixelRatio(
+      Math.min(1.5, devicePixelRatio, Math.sqrt(1900000 / (w * h))),
+    );
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.position.z = h / (2 * Math.tan((Math.PI * 42) / 360));

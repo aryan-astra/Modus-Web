@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "ChatGPT++ — Performance-first enhancement layer for ChatGPT",
+  title: { absolute: "ChatGPT++ — Performance-first enhancement layer for ChatGPT", template: "%s" },
   description: "The original ChatGPT++ 3.5.0 website, preserved for reference.",
   robots: { index: false, follow: false },
 };

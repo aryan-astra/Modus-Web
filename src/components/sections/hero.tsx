@@ -157,7 +157,8 @@ function PixelPlusPlus() {
       s.raf = requestAnimationFrame(animate);
     };
 
-    const animation = state.current; animation.raf = requestAnimationFrame(animate);
+    const animation = state.current;
+    animation.raf = requestAnimationFrame(animate);
 
     const onResize = () => document.fonts.ready.then(setup);
     window.addEventListener("resize", onResize);
@@ -282,4 +283,3 @@ export default function Hero() {
     </section>
   );
 }
-

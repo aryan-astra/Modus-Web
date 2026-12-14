@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, X, Github } from "lucide-react";
 import { Brand, repo } from "./brand";
 
-const links = [["Features","/#features"],["Architecture","/#architecture"],["Privacy","/privacy"],["Docs","/docs"]];
+const links = [["Features","/#features"],["Architecture","/#architecture"],["Privacy","/#privacy"],["Docs","/docs"]];
 
 export function Header(){
   const [open,setOpen]=useState(false);

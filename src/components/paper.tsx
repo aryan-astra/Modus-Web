@@ -1,4 +1,5 @@
 "use client";
+import {useSequence} from "./use-sequence";
 import { useState } from "react";
 import { ArrowUpRight, Check, Printer } from "lucide-react";
 import { Mark } from "./brand";
@@ -36,9 +37,10 @@ function Page({ format }: { format: string }) {
 
 export function Papers() {
   const [chosen, set] = useState(0);
+  const rail=useSequence(formats.length,set);
   const [mono, tint] = useState(false);
   return (
-    <section className="papers" id="exports" data-choice={chosen}>
+    <div className="journey paper-rail" id="exports" ref={rail}><section className="papers" data-choice={chosen}>
       <div className="sheets" data-mono={mono}>
         {formats.map((format, i) => (
           <article
@@ -59,8 +61,7 @@ export function Papers() {
           to <em>page.</em>
         </h2>
         <p>
-          Turn a conversation into a PDF. Try three layouts here, or export from
-          Modus as Markdown, plain text, JSON or a context package.
+          Choose a layout for your PDF, or save the chat as Markdown, plain text, JSON or a context package.
         </p>
         <div className="choices" role="group" aria-label="Sample PDF layout">
           {formats.map((format, i) => (
@@ -92,6 +93,6 @@ export function Papers() {
           </a>
         </div>
       </div>
-    </section>
+    </section></div>
   );
 }

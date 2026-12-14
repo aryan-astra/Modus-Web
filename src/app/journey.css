@@ -59,3 +59,42 @@
  .workspace .feature p{font-size:14px}
 }
 @media print{.work-rail{display:none!important}}
+.paper-rail{--travel:max(228svh,1360px);background:#fafbff}
+.architecture-rail{--travel:max(215svh,1300px);background:#1e4aee;color:white}
+.bloom-rail{--travel:max(95svh,580px);background:#0c0d11;color:white}
+.bloom-rail section:after{display:none}
+.bloom {perspective:900px}
+.bloom .pixels{transform-style:preserve-3d;filter:none;position:relative}
+.pixels:before{content:"";position:absolute;inset:-70%;background:radial-gradient(closest-side,#32fd8b30,transparent);pointer-events:none}
+.bloom .pixels i{animation-duration:8s;box-shadow:inset 1px 1px #ddffe980,inset -1px -2px #0eb56775,0px 3px 6px #1dffac24}
+.system h2{margin-bottom:38px}
+.system .wafer>div{transition:transform 1.15s cubic-bezier(.22,.68,.2,1),background .85s}
+.explain p[aria-live]{animation-duration:.83s}
+.journey .sheet{transition:transform 1.28s cubic-bezier(.22,.68,.19,1),filter .6s}
+.sheet[data-place="0"]{animation-duration:1.18s}
+.paper-rail .sheets{max-width:43svh}
+@media screen and (min-width:760px) and (max-height:730px){
+ .journey .paper-info h2,.system h2{font-size:clamp(46px,8.8svh,62px)}
+ .paper-info p,.explain p{font-size:16px;margin:18px 0}
+ .system .stack{font-size:min(23vw,40svh)}
+}
+@media(max-width:759px) {
+ .journey .papers{gap:clamp(28px,6svh,50px);justify-content:center;padding-block:26px}
+ .journey .paper-info h2{font-size:clamp(34px,5.55svh,56px);max-width:none}
+ .paper-info p,.explain p,.confidential p{font-size:15px;line-height:1.46;margin:14px 0}
+ .paper-actions,.tint{margin-top:15px;font-size:14px}
+ .paper-rail .sheets{width:min(57vw,calc((100svh - 445px)*.65));min-width:132px}
+ .architecture-rail .system,.bloom-rail .confidential{display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding-block:32px;gap:36px}
+ .system h2,.confidential h2{font-size:clamp(43px,6.3svh,60px);margin-bottom:24px}
+ .system .cutaway{padding:4svh 0;margin:0}
+ .cutaway .stack{font-size:min(42vw,26svh)}
+ .system .explain p{min-height:6em}
+ .confidential .bloom{margin-top:0;gap:36px}
+ .bloom .pixels{width:min(35vw,21svh)}
+ .private-copy>svg{margin-bottom:16px}
+}
+@media print{
+ .journey{min-height:0}
+ .paper-rail .sheets{max-width:none}
+ .paper-rail .papers{position:static}
+}

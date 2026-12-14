@@ -1,0 +1,95 @@
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { paintCurrent } from "./current";
+import type { buildTile, Pose } from "./tile";
+
+export function runStudio(root: HTMLElement, still:boolean){
+  const get=<T extends HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
+  const field=get<HTMLCanvasElement>(".current"), canvas=get<HTMLCanvasElement>(".tile"), stage=get(".view");
+  const model=get(".substitute"), surface=get(".turn"), title=get(".opening"), portal=get(".portal");
+  const hint=get(".scrollcue");
+  const clamp=(a:number)=>Math.max(0,Math.min(1,a));
+  function smooth(a:number){const v=clamp(a);return v*v*(3-2*v)}
+  let tile:ReturnType<typeof buildTile>, gone=false,visible=true, drag=false, lastX=0;
+  let wide=0,high=0, progress=0, tilt=0,turn=0,px=0,py=0,frame=0;
+  const start=performance.now();
+  function draw(time:number){
+    frame=0;
+    if(!visible || gone || !wide || !high || document.hidden)return;
+    const mobile=wide<760;
+    const elapsed=still?0:(time-start)/1000;
+    const born=still?1:smooth(elapsed/1.45);
+    const p=progress,center=smooth(p/.57), open=smooth((p-.1)/.38)*(1-smooth((p-.51)/.23)), dive=smooth((p-.66)/.34);
+    turn+=(tilt-turn)*.115;
+    if(!drag)tilt*=.91;
+    const sway=born*(1-center);
+    const pose:Pose={
+      x:wide*(.5+(mobile?0:.226)*(1-center)),
+      y:high*(.5+(mobile?.215:-.015)*(1-center))+sway*Math.sin(elapsed*1.42)*6,
+      size:Math.min(mobile?wide*.43:wide*.217,high*(mobile?.233:.37))*(1+center*.24),
+      yaw:sway*(-.42+px*.2+.045*Math.sin(elapsed*.93))+open*1.09+turn*(1-center),
+      pitch:sway*(.27+py*.15+.04*Math.sin(elapsed))+.41*open,
+      roll:sway*(-.205+.024*Math.cos(elapsed))-.69*open,
+      open,dive,
+    };
+    if(tile)tile.draw(pose,wide,high);
+    else {
+      model.style.width=pose.size+"px";
+      model.style.transform="translate("+pose.x+"px,"+pose.y+"px) translate(-50%,-50%) perspective(780px) rotateX("+pose.pitch+"rad) rotateY("+pose.yaw+"rad) rotateZ("+(-pose.roll)+"rad) scale("+(1+8*dive)+")";
+    }
+    if(!still && p<1)frame=requestAnimationFrame(draw);
+  }
+  function wake(){if(!frame && !gone)frame=requestAnimationFrame(draw)}
+  function resize(){wide=stage.clientWidth;high=stage.clientHeight;paintCurrent(field);wake()}
+  function update(value:number){
+    progress=value;
+    const exit=smooth(value/.32);
+    title.style.transform="translate3d("+(-exit*20)+"%,0,0) scale("+(1-exit*.2)+")";
+    title.style.opacity=String(1-exit); title.inert=exit>.85;
+    hint.style.opacity=String(1-smooth(value/.11));hint.inert=value>.1;
+    field.style.transform="translate3d("+(-value*7)+"%,"+(value*12)+"%,0) scale("+(1+value*.48)+")";
+    portal.style.opacity=String(smooth((value-.82)/.17));
+    wake();
+  }
+  function move(e:PointerEvent){
+    if(still)return;
+    px=e.clientX/wide-.5;py=e.clientY/high-.5;
+    if(drag){tilt+=(e.clientX-lastX)*.014;lastX=e.clientX}
+  }
+  function grab(e:PointerEvent){drag=true;lastX=e.clientX;surface.setPointerCapture(e.pointerId)}
+  function release(){drag=false}
+  const observer=new ResizeObserver(resize);
+  const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;wake()});
+  observer.observe(stage);visibility.observe(root);
+  document.addEventListener("visibilitychange",wake);
+  if(!still){
+    root.addEventListener("pointermove",move);
+    surface.addEventListener("pointerdown",grab);
+    surface.addEventListener("lostpointercapture",release);
+  }
+  resize();
+  gsap.registerPlugin(ScrollTrigger);
+  const ctx=gsap.context(()=>{
+    if(!still){
+      const state={p:0};
+      gsap.to(state,{p:1,ease:"none",onUpdate:()=>update(state.p),scrollTrigger:{trigger:root,start:"top top",end:"bottom bottom",scrub:.32}});
+    }else update(0);
+  },root);
+  const lose=()=>{tile?.dispose();tile=undefined;canvas.style.opacity="0";model.style.opacity="1";wake()};
+  canvas.addEventListener("webglcontextlost",lose);
+  import("./tile").then(({buildTile})=>{
+    if(gone)return;
+    tile=buildTile(canvas);
+    if(tile){cancelAnimationFrame(frame);draw(performance.now());model.style.opacity="0";canvas.style.opacity="1"}
+  }).catch(lose);
+  return ()=>{
+    gone=true;cancelAnimationFrame(frame);ctx.revert();observer.disconnect();visibility.disconnect();tile?.dispose();
+    document.removeEventListener("visibilitychange",wake);
+    root.removeEventListener("pointermove",move);
+    surface.removeEventListener("pointerdown",grab);
+    surface.removeEventListener("lostpointercapture",release);
+    canvas.removeEventListener("webglcontextlost",lose);
+    model.style.opacity="1";canvas.style.opacity="0";
+  };
+}
+

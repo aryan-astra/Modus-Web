@@ -18,6 +18,7 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
   const rail = document.getElementById("features")!;
   const work = rail.querySelector<HTMLElement>("section")!;
   const paper = document.querySelector<HTMLElement>("#exports section")!;
+  const paperActions = paper.querySelector<HTMLElement>(".paper-actions")!;
   const end = document.getElementById("architecture")!;
   const wing = surface.querySelector<HTMLElement>(".wing")!;
   const note = wing.querySelector("span")!;
@@ -41,6 +42,7 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
     labelWidth = 0;
   let item: HTMLElement | null = null;
   let phase = "";
+  let captionTop: number | undefined;
 
   function wake() {
     dirty = true;
@@ -93,6 +95,11 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
       transition = clamp((1 - next) / 0.72);
       exit = clamp((1 - finish) / 0.79);
       stage = next > 0.28 ? work : paper;
+      // On narrow screens the controls are stacked directly below the pointer.
+      // Use the space between the actions and the page instead of hiding a row.
+      captionTop = stage === paper && w < 760
+        ? paperActions.getBoundingClientRect().bottom + 5
+        : undefined;
       const mode =
         exit > 0
           ? "out"
@@ -160,6 +167,7 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
         pos = aim = target();
         landed = true;
         token.land();
+        if (captionTop !== undefined) dirty = true;
         if (token.click)
           ring.animate(
             [
@@ -204,8 +212,10 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
         w - pos.x - labelWidth - 9,
         Math.max(10 - pos.x, -labelWidth * 0.32),
       );
-      note.style.transform =
-        "translate(" + dx + "px," + (pos.y + 80 > h ? -42 : 43) + "px)";
+      const dy = captionTop !== undefined
+        ? Math.min(captionTop, h - 38) - pos.y
+        : pos.y + 80 > h ? -42 : 43;
+      note.style.transform = "translate(" + dx + "px," + dy + "px)";
     }
     const duration = moving ? 1 : (token ? approach + hold : 0) + retreat;
     if (!frame && (age < duration || dirty))

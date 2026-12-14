@@ -123,28 +123,20 @@
 .directory li {
   margin: 0.5em 0;
 }
-.directory li a {
-  font-weight: bold;
-}
+.directory li a{display:block;color:inherit;text-decoration:none}.directory li a b{color:var(--link);text-decoration:underline}.directory li a:hover b{color:#b10a00}
 .index-bottom {
   margin-top: 0.8em;
   font-size: 0.88em;
 }
-.index-bottom p {
-  display: flex;
-  gap: 0.55em;
-  align-items: center;
-  font-style: italic;
-}
-.index-bottom p b {
-  color: #0000ee;
-  font: bold 1.4em/1 monospace;
-}
+.index-bottom .tour-link{font-style:italic}
+.directory .stamps a{text-decoration:none}
+.directory .stamps a:active{border-style:inset}
+.directory .stamps a:hover{outline:1px dashed #0000ee;outline-offset:2px}
 .stamps {
   display: flex;
   gap: 6px;
 }
-.stamps span {
+.directory .stamps a {
   width: 88px;
   height: 31px;
   background: #d2d2d2;
@@ -161,13 +153,13 @@
   font-size: 16px;
   color: #0000cc;
 }
-.stamps span + span {
+.directory .stamps a + a {
   font-size: 10px;
   color: white;
   background: #15153d;
   border-color: #74749c;
 }
-.stamps span + span b {
+.directory .stamps a + a b {
   color: #ffe13a;
   font-size: 21px;
 }
@@ -197,9 +189,10 @@
   .index-bottom {
     font-size: 0.85em;
   }
-  .stamps span:first-child {
-    display: none;
-  }
+  .index-bottom{flex-wrap:wrap;row-gap:14px}
+  .directory .stamps a{width:76px;gap:3px}
+  .index-bottom .tour-link{max-width:8em}
+
 }
 @media (max-height: 520px) and (min-width: 620px) {
   .index-head h1 {

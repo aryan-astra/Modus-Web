@@ -3,7 +3,6 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { download, repo } from "@/components/brand";
 import { Settings } from "@/components/settings";
-import { ArrowUpRight } from "lucide-react";
 
 export const metadata = {
   title: "Guide",
@@ -112,7 +111,7 @@ export default function Guide() {
                 before sharing.
               </p>
               <Link href="/#exports" className="guide">
-                Compare PDF layouts <ArrowUpRight size={17} />
+                Compare PDF layouts
               </Link>
             </section>
             <section id="updates">

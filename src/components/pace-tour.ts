@@ -38,6 +38,7 @@ export function paceTour() {
   }
   function enqueue(event: Event, delta: number) {
     if (!delta || event.defaultPrevented || !event.cancelable) return;
+    if (frame && Math.abs(scrollY - y) > 2) cancel();
     const max = document.documentElement.scrollHeight - innerHeight;
     if ((scrollY <= 0 && delta < 0) || (scrollY >= max && delta > 0)) return cancel();
     if (!frame) {
@@ -58,7 +59,7 @@ export function paceTour() {
 
   function nativeTarget(target: EventTarget | null) {
     if (!(target instanceof Element)) return true;
-    if (target.closest('input, textarea, select, [contenteditable], dialog, .mast nav')) return true;
+    if (target.closest('input, textarea, select, [contenteditable], dialog, .mast[data-open="true"] nav')) return true;
     for (let el:Element|null = target; el && el !== document.body; el = el.parentElement) {
       if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return true;
     }

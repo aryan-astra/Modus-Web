@@ -88,7 +88,7 @@ void main(){
  float letter=texture2D(ink,sampleAt).a;
  float edge=smoothstep(.06,.98,length(vec2(screen.x,screen.y*.73-.11)));
  float contrast=clamp(light,.08,1.);
- vec3 blue=mix(vec3(.21,.4,.96),vec3(.02,.12,.54),contrast);
+ vec3 blue=mix(vec3(.26,.51,.96),vec3(.65,.87,1.),contrast);
  gl_FragColor=vec4(blue,letter*contrast*(.1+.86*edge));
 }`;
 

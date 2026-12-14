@@ -1119,3 +1119,12 @@ html[data-quiet] {
     display: none;
   }
 }
+@media screen{
+body:has(.modus){background:#0c0d11;color:#f8f9ff}
+.inner{color:#f8f9ff;background:radial-gradient(ellipse 80% 580px at 85% -4%,#152e59,transparent),#0c0d11}
+.inner .mast,.inner .mast[data-open=true] nav,.inner .end{background:#0c0d11f2;color:#fff}
+.inner .github{background:#fff1;border-color:#fff3}
+.inner .reading nav,.inner .end small,.inner article :is(p,li){color:#bfc6d6}
+.inner .reading a:hover,.inner .end nav a:hover,.inner .release-tag,.inner article a,.inner code{color:#9fc5ff}
+.inner article section,.inner details{border-color:#ffffff32}
+}

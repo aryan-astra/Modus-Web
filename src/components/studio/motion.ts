@@ -47,7 +47,7 @@ export function runStudio(root: HTMLElement, still: boolean) {
       progress >= 0.92
     )
       return;
-    const delta = Math.min(80, time - previous);
+    const delta = Math.max(0, Math.min(80, time - previous));
     if (
       !still &&
       progress === 0 &&
@@ -113,6 +113,7 @@ export function runStudio(root: HTMLElement, still: boolean) {
     if (!frame && !gone) frame = requestAnimationFrame(draw);
   }
   function resize() {
+    if (wide === stage.clientWidth && high === stage.clientHeight) return;
     wide = stage.clientWidth;
     high = stage.clientHeight;
     paintCurrent(field);

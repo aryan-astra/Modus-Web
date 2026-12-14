@@ -26,7 +26,7 @@ export function Hero() {
   return (
     <section
       className="reel"
-      data-still={paused}
+      data-still={paused ?? false}
       ref={root}
       aria-labelledby="title"
     >

@@ -100,13 +100,13 @@ export const samples = {
     title:"A startup for the corner café",
     turns:[
       "How would I start a business making posters for cafés?",
-      <><strong>Week 1 · Find a repeat customer.</strong> Ask five owners to show you their last promotion. Offer to turn one brief into a counter sign and a social post. See who orders a second set.</>,
+      <><strong>Week 1 · Find a repeat customer.</strong> Ask five owners about their last promotion. Offer a counter sign and a social post. Who orders twice?</>,
       "Show me an image generation brief for the first campaign.",
-      <>Generate a cobalt espresso cup at sunrise. Use flat shapes, deep shadows and a warm apricot sky. Leave room for type. Add the café name and hours separately so they stay accurate.<Poster/></>,
+      <>A cobalt cup at sunrise, flat shapes, deep shadows, apricot sky. Keep space for type. Add the verified name and hours after generation.<Poster/></>,
       "What should the first technical version look like?",
-      <><Flow labels={["Brief|POST /jobs","Queue|job_id","Renderer|SVG + art","Proof|PNG / PDF"]}/>Store the brief and job status in SQLite. A worker requests the artwork, places it in two templates and saves a private proof. Reuse the job ID on retries to prevent duplicate orders.</>,
+      <><Flow labels={["Brief|POST /jobs","Queue|job_id","Renderer|SVG + art","Proof|PNG / PDF"]}/>Save the brief in SQLite. A worker generates art, fits two templates and stores a private proof. Reuse the job ID on retries.</>,
       "When do I build the full editor?",
-      <><strong>Week 2 · Test repeat orders.</strong> Track edits per poster, cost per approved design and reorders. Build controls for the edits that keep coming up.</>,
+      <><strong>Week 2 · Test repeat orders.</strong> Count edits, cost per design and reorders. Automate the edits that keep coming up.</>,
     ]
   },
 } satisfies Record<string,Sample>;

@@ -118,7 +118,7 @@ export function Workspace() {
   const rail = useSequence(tour.length, (i) => {
     switchTo(tour[i]?.[0] ?? 0);
     guide(i);
-    expand(i > 0);
+    expand(i !== 0);
     toggle(i !== 3);
     setWarning(false);
     showRename(false);
@@ -204,7 +204,7 @@ export function Workspace() {
         ref={ref}
         data-scene={chapter}
         onClickCapture={takeOver}
-        onKeyDownCapture={takeOver}
+        onFocusCapture={takeOver}
         aria-label="Interactive sample conversations"
       >
         <TourPointer

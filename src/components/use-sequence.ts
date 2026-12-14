@@ -21,7 +21,8 @@ export function useSequence(count: number, onChange: (step: number) => void) {
         ease: "none",
         scrollTrigger: {
           trigger: area,
-          start: "top 102px",
+          // Enter before the sticky position, including direct hash jumps.
+          start: "top 28%",
           end: "bottom bottom",
           scrub: 0.84,
           invalidateOnRefresh: true,

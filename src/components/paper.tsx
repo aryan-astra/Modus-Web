@@ -103,7 +103,7 @@ export function Papers() {
         className="papers"
         data-choice={chosen}
         onClickCapture={stop}
-        onKeyDownCapture={stop}
+        onFocusCapture={stop}
       >
         <TourPointer
           target={tour[beat]?.[0]}

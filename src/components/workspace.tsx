@@ -102,9 +102,9 @@ export function Workspace() {
           y: 100,
           ease: "power2.out",
           scrollTrigger: {
-            trigger: area,
+            trigger: area.parentElement!,
             start: "top 92%",
-            end: "top 8%",
+            end: "top 16%",
             scrub: 1.05,
           },
         });

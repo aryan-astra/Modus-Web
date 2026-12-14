@@ -91,6 +91,8 @@
  .system .explain p{min-height:6em}
  .confidential .bloom{margin-top:0;gap:36px}
  .bloom .pixels{width:min(35vw,21svh)}
+ .private-copy h2,.journey .paper-info h2{text-wrap:balance}
+ .private-copy br{display:none}
  .private-copy>svg{margin-bottom:16px}
 }
 @media print{

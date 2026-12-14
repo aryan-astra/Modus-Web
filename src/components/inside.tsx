@@ -144,7 +144,7 @@ export function Inside() {
         <div className="private-copy">
           <ShieldCheck size={42} strokeWidth={1.45} />
           <h2>
-            Your chats stay
+            Your chats stay{" "}
             <br />
             <em>yours.</em>
           </h2>

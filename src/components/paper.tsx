@@ -1,11 +1,11 @@
 "use client";
 import { TourPointer } from "./tour-pointer";
 import { useSequence } from "./use-sequence";
-import { useState } from "react";
-import { ArrowUpRight, Check, Printer } from "lucide-react";
-import { Mark } from "./brand";
+import { useState, type PointerEvent } from "react";
+import { Check, Printer } from "lucide-react";
 
-const formats = ["Digest", "Folio", "Blueprint"];
+const formats = ["Digest", "Folio", "Blueprint"] as const;
+type PdfLayout = (typeof formats)[number];
 const turns = [
   "Write a launch line for First Light, a sunrise running club.",
   "Catch the city before it wakes.",
@@ -15,25 +15,49 @@ const turns = [
   "Run first. Brunch next. Saturday at the east gate. All paces welcome.",
 ];
 
-function Page({ format }: { format: string }) {
+function Page({ layout }: { layout: PdfLayout }) {
   return (
-    <>
-      <div className="imprint">
-        <Mark size={16} /> Modus
+    <div className="paper-document">
+      <div className="paper-doc-header">
+        <div className="paper-imprint">
+          <svg aria-hidden="true" viewBox="0 0 128 128">
+            <rect x="7" y="7" width="114" height="114" rx="17" fill="#151515" />
+            <path fill="white" d="M26 26h31v22H46v32h11v22H26zM102 26H71v22h11v32H71v22h31zM58 49h12v30H58z" />
+          </svg>
+          Modus
+        </div>
+        <h3>First Light</h3>
+        <div className="paper-meta">
+          <span>Dec 14, 2026</span>
+          <span>{turns.length} messages</span>
+          <span>Model: GPT-6</span>
+        </div>
       </div>
-      <h3>First Light</h3>
-      <div className="dateline">Dec 14, 2026　 6 messages　 Model: GPT-6</div>
-      {turns.map((text, i) => (
-        <div className="row" key={i}>
-          <b>
-            {format === "Blueprint" && <span>0{i + 1} </span>}
-            {i % 2 ? "ChatGPT" : "You"}
-          </b>
-          <div>{text}</div>
+      {turns.map((message, index) => (
+        <div className="paper-turn" data-prompt={index % 2 === 0} key={index}>
+          <div className="paper-speaker">
+            {layout === "Blueprint" && <b>{String(index + 1).padStart(2, "0")}</b>}
+            {index % 2 ? "ChatGPT" : "You"}
+          </div>
+          <div className="paper-copy" dir="auto">{message}</div>
         </div>
       ))}
-    </>
+    </div>
   );
+}
+
+function moveMagnifier(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType !== "mouse") return;
+
+  const sheet = event.currentTarget;
+  const bounds = sheet.getBoundingClientRect();
+  sheet.style.setProperty("--focus-x", `${event.clientX - bounds.left}px`);
+  sheet.style.setProperty("--focus-y", `${event.clientY - bounds.top}px`);
+  sheet.dataset.magnifying = "true";
+}
+
+function closeMagnifier(event: PointerEvent<HTMLElement>) {
+  delete event.currentTarget.dataset.magnifying;
 }
 
 const files = ["PDF", "Markdown", "Text", "JSON", "Context"];
@@ -87,6 +111,7 @@ export function Papers() {
     if (i < 0) {
       set(0);
       tint(false);
+      format(0);
     }
     if (i < 4) format(0);
     if (i === 3) set(2);
@@ -121,16 +146,28 @@ export function Papers() {
               {previews[file]}
             </pre>
           )}
-          {formats.map((format, i) => (
+          {file === 0 && formats.map((layout, i) => (
             <article
               className="sheet"
-              key={format}
-              data-style={format}
+              key={layout}
+              data-style={layout}
               data-place={(i - chosen + 3) % 3}
-              aria-hidden={file !== 0 || i !== chosen}
-              aria-label={format + " sample"}
+              aria-hidden={i !== chosen}
+              aria-label={layout + " sample"}
+              onPointerEnter={i === chosen ? moveMagnifier : undefined}
+              onPointerMove={i === chosen ? moveMagnifier : undefined}
+              onPointerLeave={closeMagnifier}
+              onPointerCancel={closeMagnifier}
             >
-              <Page format={format} />
+              <Page layout={layout} />
+              {i === chosen && (
+                <div className="paper-magnifier" aria-hidden="true">
+                  <div className="paper-lens">
+                    <Page layout={layout} />
+                  </div>
+                  <div className="paper-lens-rim" />
+                </div>
+              )}
             </article>
           ))}
         </div>
@@ -211,7 +248,6 @@ export function Papers() {
             )}
             <a className="guide" href="/docs#export">
               Export guide
-              <ArrowUpRight size={16} />
             </a>
           </div>
         </div>

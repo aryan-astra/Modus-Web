@@ -195,7 +195,8 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
     plane.style.transform = "rotate(" + angle + "deg) scale(" + scale + ")";
     dissolve();
     const alpha = token
-      ? ease((age - approach) / 0.3) * (1 - ease((age - approach - hold + 0.4) / 0.4))
+      ? ease((age - approach) / 0.3) *
+        (1 - ease((age - approach - hold + 0.4) / 0.4))
       : 0;
     note.style.opacity = String(alpha);
     if (alpha > 0) {
@@ -207,7 +208,8 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
         "translate(" + dx + "px," + (pos.y + 80 > h ? -42 : 43) + "px)";
     }
     const duration = moving ? 1 : (token ? approach + hold : 0) + retreat;
-    if (!frame && (age < duration || dirty)) frame = requestAnimationFrame(draw);
+    if (!frame && (age < duration || dirty))
+      frame = requestAnimationFrame(draw);
   }
   window.addEventListener("scroll", wake, { passive: true });
   window.addEventListener("resize", wake);

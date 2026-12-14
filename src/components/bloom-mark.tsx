@@ -116,7 +116,7 @@ export function watchTab() {
       document.title = originalTitle;
     originalTitle = undefined;
     if (icon) {
-      if(originalHref === null) icon.remove();
+      if (originalHref === null) icon.remove();
       else icon.setAttribute("href", originalHref);
       icon = null;
     }
@@ -134,7 +134,9 @@ export function watchTab() {
     document.title = inactive;
     // Change the existing SVG link in place. Some browsers keep displaying
     // the most recently loaded icon after a temporary link is removed.
-    icon = document.head.querySelector<HTMLLinkElement>('link[rel="icon"][href*=".svg"]');
+    icon = document.head.querySelector<HTMLLinkElement>(
+      'link[rel="icon"][href*=".svg"]',
+    );
     originalHref = icon?.getAttribute("href") ?? null;
     if (!icon) {
       icon = document.createElement("link");
@@ -146,7 +148,9 @@ export function watchTab() {
     if (!icon.isConnected) document.head.append(icon);
     if (!motion.matches) timer = window.setInterval(tick, 1000);
   }
-  const resume = () => { if (!document.hidden) restore(); };
+  const resume = () => {
+    if (!document.hidden) restore();
+  };
   window.addEventListener("pageshow", resume);
   window.addEventListener("focus", resume);
   window.addEventListener("pagehide", restore);

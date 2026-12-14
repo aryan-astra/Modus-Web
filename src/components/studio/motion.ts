@@ -33,11 +33,11 @@ export function runStudio(root: HTMLElement, still: boolean) {
     if (still) return;
     const front = 1.32 * Math.max(width, height / 2.25);
     const size = Math.min(width * 0.68, height * 0.58);
-    const dive = step(0.804, 0.989);
+    const dive = step(0.843, 0.989);
     const centerWidth =
-      front * Math.pow((0.1075 * size) / front, step(0, 0.362));
+      front * Math.pow((0.1075 * size) / front, step(0, 0.279));
     const scale = centerWidth / front;
-    const alpha = 1 - step(0.164, 0.268);
+    const alpha = 1 - step(0.123, 0.209);
     paper.style.transform = "scale(" + scale + ")";
     paper.style.opacity = String(alpha);
     paper.style.background = tile ? "transparent" : "white";
@@ -54,7 +54,7 @@ export function runStudio(root: HTMLElement, still: boolean) {
           progress,
           centerWidth,
           dive,
-          tilt: state.tilt * step(0.28, 0.49) * (1 - step(0.59, 0.686)),
+          tilt: state.tilt * step(0.28, 0.49) * (1 - step(0.63, 0.705)),
         },
         width,
         height,
@@ -86,7 +86,7 @@ export function runStudio(root: HTMLElement, still: boolean) {
           start: "top top",
           endTrigger: next,
           end: "top 70px",
-          scrub: 0.94,
+          scrub: 1.2,
           invalidateOnRefresh: true,
         },
       });

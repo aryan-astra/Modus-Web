@@ -240,7 +240,7 @@
 }
 @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .showcase .reel[data-still="false"] {
-    height: calc(100svh + max(568svh, 3150px));
+    height: calc(100svh + max(1140svh, 6200px));
     background: var(--night);
   }
   .showcase .reel[data-still="false"] .view {

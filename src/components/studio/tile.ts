@@ -12,8 +12,8 @@ export type Pose = {
 const centerStrokeWidth = 0.215;
 const centerStrokeFront = 0.225;
 const faceFront = 0.16;
-const lockAt = 0.65;
-const exitAt = 0.79;
+const lockAt = 0.714;
+const exitAt = 0.824;
 
 function roundedPath(path: T.Path, size: number, radius: number) {
   const edge = size / 2;
@@ -72,7 +72,7 @@ function magneticGap(progress: number, from: number, to: number) {
     const travel = T.MathUtils.clamp((progress - from) / (to - from), 0, 1);
     return 1 - travel * travel * (0.5 + travel * 0.5);
   }
-  const rebound = T.MathUtils.clamp((progress - to) / 0.03, 0, 1);
+  const rebound = T.MathUtils.clamp((progress - to) / 0.016, 0, 1);
   return 0.095 * (1 - rebound) * Math.sin(Math.PI * rebound) ** 2;
 }
 
@@ -96,10 +96,9 @@ export function buildTile(canvas: HTMLCanvasElement) {
   scene.environmentRotation.set(0.65, 1.2, 0.25);
 
   const assembly = new T.Group();
-  const chassis = new T.Group();
-  const lid = new T.Group();
+  const layers: T.Group[] = [];
   const brackets = new T.Group();
-  assembly.add(chassis, lid, brackets);
+  assembly.add(brackets);
   scene.add(assembly);
 
   const grain = brushedTexture();
@@ -152,7 +151,8 @@ export function buildTile(canvas: HTMLCanvasElement) {
   light(3, -2, 2, 0xb1ceff, 1.25);
   light(-3, 2, -3, 0x81aaff, 2.7);
 
-  // The perimeter bands and dark recess are permanently attached to the chassis.
+  // Layer centres are calculated from the finished front surface, including
+  // both bevels. Neighbouring layers touch without intersecting.
   function slab(
     parent: T.Group,
     size: number,
@@ -183,10 +183,30 @@ export function buildTile(canvas: HTMLCanvasElement) {
     part.position.z = z;
     parent.add(part);
   }
-  slab(chassis, 1.916, 0.109, 0.274, graphite, -0.196, 0.034);
-  slab(chassis, 1.972, 0.015, 0.301, seam, -0.063, 0.009, 1.744);
-  slab(chassis, 1.932, 0.084, 0.281, alloy, -0.045, 0.026, 1.746);
-  slab(lid, 1.89, 0.049, 0.265, face, 0.087, 0.024);
+  const cobalt = seam.clone();
+  cobalt.color.setHex(0x255be7);
+  cobalt.emissiveIntensity = 0.54;
+  const designs = [
+    // Depth, width, finish, aperture, approach side and vertical offset.
+    [0.11, 1.97, graphite, 0, -1, -0.55],
+    [0.055, 1.99, alloy, 1.52, 1, 0.42],
+    [0.074, 1.94, cobalt, 0, -1, 0.68],
+    [0.067, 1.99, graphite, 1.45, 1, -0.4],
+    [0.048, 1.93, alloy, 0, 1, 0.64],
+    [0.041, 1.96, seam, 1.62, -1, -0.52],
+    [0.072, 2, alloy, 1.68, 1, -0.55],
+    [0.084, 1.95, face, 0, -1, 0.44],
+  ] as const;
+  let bottom = faceFront - designs.reduce((sum, [depth]) => sum + depth, 0);
+  for (const [depth, width, material, opening] of designs) {
+    const layer = new T.Group();
+    const bevel = Math.min(depth * 0.265, 0.022);
+    slab(layer, width - 2 * bevel, depth - 2 * bevel, width * 0.158 - bevel,
+      material, bottom + bevel, bevel, opening);
+    assembly.add(layer);
+    layers.push(layer);
+    bottom += depth;
+  }
 
   const shape = new T.Shape();
   shape.moveTo(-0.66, 0.65);
@@ -229,6 +249,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
     uniforms: {
       frameRatio: { value: new T.Vector2(1, 1) },
       expansion: { value: 0 },
+      cells: {value: 72},
       energy: { value: 0 },
     },
     vertexShader: `
@@ -243,15 +264,22 @@ export function buildTile(canvas: HTMLCanvasElement) {
       uniform vec2 frameRatio;
       uniform float expansion;
       uniform float energy;
+      uniform float cells;
       varying vec2 frameUv;
 
       void main() {
-        float distanceFromCenter = length((frameUv - 0.5) * frameRatio);
-        float radius = mix(0.22, 0.86, expansion);
-        float halo = 1.0 - smoothstep(0.1, 0.59, distanceFromCenter);
-        float wave = 1.0 - smoothstep(0.014, 0.09, abs(distanceFromCenter - radius));
-        float alpha = halo * 0.30 + wave * 0.25 * (1.0 - expansion);
-        gl_FragColor = vec4(0.21, 0.39, 0.88, alpha * energy);
+        // Quantize in screen space, then send one front out to the corners.
+        vec2 grid = (frameUv - 0.5) * frameRatio * cells;
+        vec2 cell = floor(grid) + 0.5;
+        float noise = fract(sin(dot(cell, vec2(13.173, 61.723))) * 9253.33);
+        float reach = length(frameRatio) * 0.5;
+        float distance = length(cell) / cells;
+        float age = mix(0.10, reach + 0.36, expansion) - distance + 0.09 * noise;
+        float wave = smoothstep(0., 0.06, age) * (1.0 - smoothstep(0.07, 0.36, age));
+        vec2 edge = abs(fract(grid)-0.5);
+        float tile = 1.0 - smoothstep(0.39, 0.47, max(edge.x,edge.y));
+        vec3 ink = mix(vec3(0.12,0.32,0.95), vec3(0.63,0.85,1.), noise * wave);
+        gl_FragColor = vec4(ink, tile * wave * energy * (0.21 + 0.54 * noise));
       }
     `,
   });
@@ -272,6 +300,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       const span = Math.min(w, h);
+      pulse.uniforms.cells.value = Math.min(86, Math.max(38, span / 11));
       pulse.uniforms.frameRatio.value.set(w / span, h / span);
     }
     // Match the white stroke to the receding HTML until the directory ink fades.
@@ -283,66 +312,57 @@ export function buildTile(canvas: HTMLCanvasElement) {
 
     const t = p.progress;
     const step = (from: number, to: number) => T.MathUtils.smoothstep(t, from, to);
-    const orbit = step(0.26, 0.45) * (1 - step(0.53, 0.69));
-    const settle = step(lockAt, 0.661) - step(0.661, 0.697);
+    const orbit = step(0.18, 0.34) * (1 - step(0.626, lockAt));
+    const settle = step(lockAt, 0.725) - step(0.725, 0.755);
     assembly.rotation.set(
-      0.23 * orbit + 0.018 * settle,
-      -0.47 * orbit + p.tilt,
-      -0.13 * orbit - 0.012 * settle,
+      0.68 * orbit + 0.025 * settle,
+      -0.51 * orbit + p.tilt,
+      -0.115 * orbit - 0.013 * settle,
       "YXZ",
     );
 
-    const bodyTravel = 1 - step(0.255, 0.471);
-    chassis.visible = t > 0.255;
-    chassis.position.set(
-      -2.18 * bodyTravel,
-      -0.68 * bodyTravel,
-      -1.22 * bodyTravel,
-    );
-    chassis.rotation.set(0.22 * bodyTravel, 0.84 * bodyTravel, 0.58 * bodyTravel);
+    // Each plate enters its own depth plane from a side. Twist in that
+    // plane so the corners cannot cut through the already seated layers.
+    const arrivals = [0.287, 0.346, 0.39, 0.444, 0.499, 0.54, 0.593, 0.65];
+    layers.forEach((layer, index) => {
+      const [, , , , side, rise] = designs[index];
+      const contact = arrivals[index];
+      const from = contact - (index % 3 === 0 ? 0.089 : 0.076);
+      const slide = 1 - step(from, contact - 0.015);
+      const gap = magneticGap(t, contact - 0.02, contact);
+      layer.visible = t > from;
+      layer.position.set(side * slide * (2.85 + 0.62 * w / h),
+        rise * slide, (0.162 + index * 0.013) * gap);
+      layer.rotation.z = slide * (side * 0.46 + rise * 0.41);
+    });
 
-    const lidTravel = 1 - step(0.387, 0.519);
-    const lidGap = magneticGap(t, 0.489, 0.572);
-    lid.visible = t > 0.387;
-    lid.position.set(
-      1.86 * lidTravel,
-      0.8 * lidTravel,
-      0.58 * lidGap - 0.58 * lidTravel,
-    );
-    lid.rotation.set(-0.54 * lidTravel, -0.65 * lidTravel, -0.42 * lidTravel);
-
-    const markTravel = 1 - step(0.493, 0.601);
-    brackets.visible = t > 0.493 && t < 0.93;
-    brackets.position.set(
-      -0.32 * markTravel,
-      1.67 * markTravel,
-      0.48 * magneticGap(t, 0.591, lockAt) - 0.55 * markTravel,
-    );
-    brackets.rotation.set(0.79 * markTravel, 0.34 * markTravel, 0.23 * markTravel);
+    const markTravel = 1 - step(0.637, 0.697);
+    brackets.visible = t > 0.637 && t < 0.94;
+    brackets.position.z = 0.26 * magneticGap(t, 0.695, lockAt);
     glyphs.forEach((mesh, index) => {
       const side = index === 0 ? -1 : 1;
       const depart = step(exitAt + index * 0.01, 0.898 + index * 0.014);
       mesh.position.set(
-        side * 1.53 * depart,
-        side * 0.18 * depart,
+        side * (markTravel * (2.6 + 0.5*w/h) + 1.53 * depart),
+        side * (0.38*markTravel + 0.18 * depart),
         faceFront + 0.009 + 0.27 * depart,
       );
       mesh.rotation.set(
         0,
         side * 0.51 * depart,
-        (index === 0 ? 0 : Math.PI) + side * 0.25 * depart,
+        (index === 0 ? 0 : Math.PI) + side * (0.5*markTravel + 0.25 * depart),
       );
     });
 
     const lift = step(exitAt + 0.01, 0.886);
     core.visible = t < 0.93;
-    core.position.set(0, 1.25 * lift, 0.19 + 0.34 * lift);
+    core.position.set(0, 1.25 * lift, 0.19 + 0.34 * lift + 0.33 * step(0.18,0.265) * (1-step(0.657,0.71)));
     core.rotation.x = 0.93 * lift;
     enamel.emissive.setScalar(1 - step(0.16, 0.34));
 
-    const energy = step(lockAt - 0.007, 0.685) * (1 - step(0.732, 0.82));
+    const energy = step(lockAt,0.735) * (1-step(0.821,0.844));
     backdrop.visible = energy > 0;
-    pulse.uniforms.expansion.value = step(lockAt, 0.813);
+    pulse.uniforms.expansion.value = T.MathUtils.clamp((t-lockAt) / (0.844-lockAt),0,1);
     pulse.uniforms.energy.value = energy;
     seam.emissiveIntensity = 0.2 + 0.42 * energy;
     renderer.render(scene, camera);
@@ -350,13 +370,13 @@ export function buildTile(canvas: HTMLCanvasElement) {
   return {
     draw,
     dispose() {
-      for (const parent of [chassis, lid]) {
+      for (const parent of layers) {
         parent.children.forEach((child) => (child as T.Mesh).geometry.dispose());
       }
       bracketGeometry.dispose();
       centerGeometry.dispose();
       pulseGeometry.dispose();
-      [alloy, graphite, face, ceramic, seam, enamel, pulse].forEach((material) =>
+      [alloy, graphite, face, ceramic, seam, cobalt, enamel, pulse].forEach((material) =>
         material.dispose(),
       );
       grain.dispose();

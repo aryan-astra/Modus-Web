@@ -265,7 +265,7 @@
 @media(prefers-reduced-motion:reduce),print{.flight{display:none}}
 @media(max-width:759px){.wing span{font-size:12px}}
 .showcase .work-rail {
-  --travel: max(1080svh, 5940px);
+  --travel: max(1260svh, 6930px);
 }
 .showcase .paper-rail {
   --travel: max(720svh, 3960px);

@@ -7,7 +7,6 @@ import {
   ChartNoAxesColumn,
   Check,
   ChevronDown,
-  CircleDashed,
   Compass,
   Images,
   Library,
@@ -19,27 +18,17 @@ import {
   Trash2,
   Undo2,
 } from "lucide-react";
+import {useSequence} from "./use-sequence";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const chapters = [
-  [
-    "Inspect a reply",
-    "Open Activity to see which model answered. Check reported tokens, limits and reset times. Turn on a warning at 90% when ChatGPT reports the context size.",
-  ],
-  [
-    "Tidy the sidebar",
-    "Collapse your tools into one row and group chats by date. Use the pencil to rename a conversation right from the header.",
-  ],
-  [
-    "Select in bulk",
-    "Pick several chats to export, archive or delete together. Try it here with the sample conversations.",
-  ],
-  [
-    "Lighten long chats",
-    "Modus lets the browser defer work on older turns outside the viewport. Scroll back and the messages are still there.",
-  ],
+  ["Inspect a reply","See which model answered, how much context you’ve used and when limits reset. Modus can warn you at 90% if ChatGPT reports the window size."],
+  ["Tidy the sidebar","Fit your tools into one row. Group chats by date, then rename a conversation right from its title."],
+  ["Select in bulk","Check the conversations you want to keep or clear. Export, archive or delete the selection in one pass."],
+  ["Lighten long chats","Your browser can skip drawing messages offscreen. Scroll back up and the earlier replies come into view."],
 ];
+const shortNames=["Activity","Sidebar","Selection","History"];
 const examples = [
   "First Light",
   "Weekend itinerary",
@@ -89,6 +78,16 @@ export function Workspace() {
   const [editing, edit] = useState(false);
   const [activity, expand] = useState(true);
   const ref = useRef<HTMLElement>(null);
+  const rail=useSequence(chapters.length, (i)=>{
+    switchTo(i);
+    if(i===1) toggle(false);
+    else toggle(true);
+  });
+  useEffect(()=>{
+    if(chapter!==1||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const timer=window.setTimeout(()=>toggle(true),1250);
+    return ()=>clearTimeout(timer);
+  },[chapter]);
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const area = ref.current!;
@@ -106,7 +105,7 @@ export function Workspace() {
             trigger: area,
             start: "top 92%",
             end: "top 8%",
-            scrub: 0.45,
+            scrub: 1.05,
           },
         });
       });
@@ -123,11 +122,15 @@ export function Workspace() {
   const batch = chapter === 2;
   const sidebar = chapter === 1 || batch;
   return (
-    <section className="workspace" id="features" ref={ref}>
+    <div ref={rail} className="journey work-rail" id="features">
+    <section className="workspace" ref={ref} data-scene={chapter} aria-label="Interactive sample conversations">
       <div className="chapter">
         <h2>
           Inside <em>Modus.</em>
         </h2>
+        <div className="mobile-story"><div role="group" aria-label="Feature">
+        {shortNames.map((n,i)=><button key={n} aria-pressed={chapter===i} onClick={()=>switchTo(i)}>{n}</button>)}</div>
+        <p key={chapter}>{chapters[chapter][1]}</p></div>
         {chapters.map(([name, copy], i) => (
           <div className="feature" data-on={chapter === i} key={name}>
             <button
@@ -152,11 +155,11 @@ export function Workspace() {
               <SquarePen size={15} />
               New chat
             </span>
-            <div className="tools" data-compact={compact}>
+            <div className="tools" data-compact={compact || chapter!==1}>
               {icons.map((Icon, i) => (
-                <span key={i}>
+                <span key={i} style={{"--tool":i} as React.CSSProperties}>
                   <Icon size={17} />
-                  {!compact && ["Images", "Library", "Apps", "Explore"][i]}
+                  <b>{["Images", "Library", "Apps", "Explore"][i]}</b>
                 </span>
               ))}
             </div>
@@ -251,19 +254,8 @@ export function Workspace() {
                 </button>
               )}
             </div>
-            <div className="turns" key={chapter}>
-              {chapter === 3 && (
-                <>
-                  <small>
-                    <CircleDashed size={15} /> Scroll through earlier replies
-                  </small>
-                  <div className="ghosts" aria-hidden="true">
-                    {[1, 2, 3].map((i) => (
-                      <div key={i} />
-                    ))}
-                  </div>
-                </>
-              )}
+            <div className="turns" key={chapter}><div className="transcript">
+
               <p>
                 Write a launch line for First Light, a sunrise running club.
               </p>
@@ -282,6 +274,7 @@ export function Workspace() {
                   <p>Saturday at the east gate. All paces welcome.</p>
                 </>
               )}
+            </div>
             </div>
             {chapter === 0 && activity && <Meter />}
           </div>
@@ -322,18 +315,7 @@ export function Workspace() {
             </div>
           )}
         </div>
-        <div className="caption">
-          <span /> Interactive example ·{" "}
-          {
-            [
-              "Try the context warning",
-              "Edit the title or collapse Today",
-              "Choose any sample chats",
-              "Scroll inside the conversation",
-            ][chapter]
-          }
-        </div>
       </div>
-    </section>
+    </section></div>
   );
 }

@@ -1,3 +1,4 @@
+import {BloomMark} from "./bloom-mark";
 import Link from "next/link";
 export const repo = "https://github.com/aryan-astra/Modus";
 export const download = repo + "/releases/latest";
@@ -20,10 +21,10 @@ export function Mark({ size = 32 }: { size?: number }) {
   );
 }
 
-export function Brand() {
+export function Brand({animate=false}:{animate?:boolean}) {
   return (
     <Link href="/" className="wordmark" aria-label="Modus home">
-      <Mark />
+      {animate?<BloomMark/>:<Mark/>}
       Modus
     </Link>
   );

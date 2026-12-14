@@ -126,12 +126,12 @@
   background: #fafbff;
 }
 .architecture-rail {
-  --travel: max(215svh, 1300px);
+  --travel: max(168svh, 990px);
   background: #1e4aee;
   color: white;
 }
 .bloom-rail {
-  --travel: max(95svh, 580px);
+  --travel: max(75svh, 460px);
   background: #0c0d11;
   color: white;
 }

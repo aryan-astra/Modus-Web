@@ -116,9 +116,9 @@ export function Workspace() {
   const displayTitle = retitled ? "Run club" : title;
   const ref = useRef<HTMLElement>(null);
   const rail = useSequence(tour.length, (i) => {
-    switchTo(tour[i][0]);
+    switchTo(tour[i]?.[0] ?? 0);
     guide(i);
-    expand(i !== 0);
+    expand(i > 0);
     toggle(i !== 3);
     setWarning(false);
     showRename(false);

@@ -736,10 +736,6 @@ html[data-quiet] {
 .confidential {
   background: #0c0d11;
 }
-.private-copy > svg {
-  margin-bottom: 38px;
-  color: #81ffbf;
-}
 .private-copy p {
   color: #c7ccda;
   max-width: 24em;
@@ -757,10 +753,10 @@ html[data-quiet] {
   grid-template-columns: repeat(8, 1fr);
   grid-template-rows: repeat(8, 1fr);
   gap: 2px;
-  filter: drop-shadow(0 0 32px #30f08754);
+  filter: drop-shadow(0 0 32px #347aff60);
 }
 .pixels i {
-  background: #73ffb0;
+  background: #609eff;
   border-radius: 15%;
   animation: illuminate 5s infinite ease-in-out;
 }
@@ -768,10 +764,10 @@ html[data-quiet] {
   0%,
   36%,
   100% {
-    background: #73ffb0;
+    background: #609eff;
   }
   12% {
-    background: #e2fff7;
+    background: #f1f7ff;
   }
 }
 .update {
@@ -791,9 +787,6 @@ html[data-quiet] {
   display: block;
   color: #b5bdce;
   font-size: 14px;
-}
-.update svg:last-child {
-  margin-left: 22px;
 }
 .last {
   text-align: center;

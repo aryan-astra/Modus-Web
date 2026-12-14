@@ -2,6 +2,7 @@ import {BloomMark} from "./bloom-mark";
 import Link from "next/link";
 export const repo = "https://github.com/aryan-astra/Modus";
 export const download = repo + "/releases/latest";
+export const sampleModel = "GPT-6";
 
 export function Mark({ size = 32 }: { size?: number }) {
   return (

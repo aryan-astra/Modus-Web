@@ -58,9 +58,6 @@
 .desk .turns .transcript {
   display: flow-root;
 }
-.desk .turns p:nth-of-type(odd) {
-  margin-top: 8px;
-}
 .workspace .bar > button:first-child {
   max-width: 62%;
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Menu, X, Github } from "lucide-react";
-import {watchTab} from "./bloom-mark";
+import { watchTab } from "./bloom-mark";
 import { Brand, repo, download } from "./brand";
 
 const links = [
@@ -59,7 +59,7 @@ export function Release() {
 
 export function Header() {
   const [open, setOpen] = useState(false);
-  useEffect(watchTab,[]);
+  useEffect(watchTab, []);
   useEffect(() => {
     const scroll = () =>
       document.documentElement.toggleAttribute("data-down", scrollY > 40);

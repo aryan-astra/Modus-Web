@@ -7,7 +7,7 @@ import "./paper.css";
 import "./journey.css";
 import "./showcase.css";
 import { Papers } from "@/components/paper";
-import {TourStage} from "@/components/tour-pointer";
+import { TourStage } from "@/components/tour-pointer";
 import { Workspace } from "@/components/workspace";
 import { Header } from "@/components/header";
 import { Hero } from "@/components/studio/hero";
@@ -17,8 +17,10 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
-        <TourStage><Workspace />
-        <Papers /></TourStage>
+        <TourStage>
+          <Workspace />
+          <Papers />
+        </TourStage>
         <Inside />
       </main>
       <div className="signoff">

@@ -1,10 +1,7 @@
 "use client";
 import { useSequence } from "./use-sequence";
 import { useRef, useState, useEffect } from "react";
-import {
-  Database,
-  PanelsTopLeft,
-} from "lucide-react";
+import { Database, PanelsTopLeft } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Mark, repo, download } from "./brand";
@@ -56,7 +53,7 @@ function Bloom() {
 export function Inside() {
   const ref = useRef<HTMLDivElement>(null);
   const [active, set] = useState(0);
-  const rail = useSequence(layers.length, index=>set(Math.max(0,index)));
+  const rail = useSequence(layers.length, (index) => set(Math.max(0, index)));
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const area = ref.current!;
@@ -151,7 +148,7 @@ export function Inside() {
               {layers[active][1]}
             </p>
             <a className="guide" href={repo}>
-              Explore the source 
+              Explore the source
             </a>
           </div>
           <div className="cutaway" aria-hidden="true">
@@ -174,7 +171,6 @@ export function Inside() {
       <div className="journey bloom-rail" id="privacy">
         <section className="confidential">
           <div className="private-copy">
-            
             <h2>
               Your chats stay <br />
               <em>yours.</em>
@@ -185,7 +181,6 @@ export function Inside() {
             </p>
             <a className="guide" href="/privacy">
               Read the privacy policy
-              
             </a>
           </div>
           <div className="bloom">
@@ -196,7 +191,6 @@ export function Inside() {
                 <strong>Release updates</strong>
                 <small>View the latest version</small>
               </span>
-              
             </a>
           </div>
         </section>

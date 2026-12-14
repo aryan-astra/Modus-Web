@@ -28,10 +28,10 @@ export function paceTour() {
     const viewport = innerHeight;
     const intro = work.getBoundingClientRect().top > viewport * 0.36;
     const reading = !intro && end.getBoundingClientRect().top > 0;
-    // At full speed the 90svh intervals still give each action about 3s.
-    const speed = reading ? 0.3 : intro ? 0.66 : 0.82;
+    // Shorter rails keep roughly 2.3 seconds per action at full speed.
+    const speed = reading ? 0.3 : intro ? 0.62 : 0.95;
     const maxSpeed = speed * viewport;
-    const target = Math.max(-maxSpeed, Math.min(maxSpeed, remaining * 6));
+    const target = Math.max(-maxSpeed, Math.min(maxSpeed, remaining * 8));
     velocity += (target - velocity) * (1 - Math.exp(-dt * 16));
     const moving =
       Math.abs(remaining) > Math.max(0.65, Math.abs(velocity * dt));
@@ -58,7 +58,8 @@ export function paceTour() {
       velocity = 0;
       goal = y;
     }
-    const queue = innerHeight * 0.94;
+    const inDemo = work.getBoundingClientRect().top <= innerHeight * 0.36;
+    const queue = innerHeight * (inDemo ? 0.74 : 0.94);
     goal = Math.max(
       0,
       Math.min(max, y + Math.max(-queue, Math.min(queue, goal - y + delta))),
@@ -100,7 +101,7 @@ export function paceTour() {
         return cancel();
       const unit =
         event.deltaMode === 1 ? 20 : event.deltaMode === 2 ? innerHeight : 1;
-      enqueue(event, event.deltaY * unit);
+      enqueue(event, event.deltaY * unit * 1.12);
     },
     { passive: false, signal },
   );
@@ -124,7 +125,7 @@ export function paceTour() {
       if (!frame && Math.abs(next.clientX - finger.clientX) > Math.abs(delta))
         return cancel();
       finger = next;
-      enqueue(event, delta * 1.35);
+      enqueue(event, delta * 1.5);
     },
     { passive: false, signal },
   );

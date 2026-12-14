@@ -24,7 +24,7 @@ export function useSequence(count: number, onChange: (step: number) => void) {
           // Enter before the sticky position, including direct hash jumps.
           start: "top 28%",
           end: "bottom bottom",
-          scrub: 0.84,
+          scrub: 0.62,
           invalidateOnRefresh: true,
         },
         onUpdate: () => {

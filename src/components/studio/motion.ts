@@ -86,7 +86,7 @@ export function runStudio(root: HTMLElement, still: boolean) {
           start: "top top",
           endTrigger: next,
           end: "top 70px",
-          scrub: 1.2,
+          scrub: 0.82,
           invalidateOnRefresh: true,
         },
       });

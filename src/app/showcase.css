@@ -240,7 +240,7 @@
 }
 @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .showcase .reel[data-still="false"] {
-    height: calc(100svh + max(1140svh, 6200px));
+    height: calc(100svh + max(925svh, 4900px));
     background: var(--night);
   }
   .showcase .reel[data-still="false"] .view {
@@ -347,10 +347,10 @@
   }
 }
 .showcase .work-rail {
-  --travel: max(1260svh, 6930px);
+  --travel: max(980svh, 5320px);
 }
 .showcase .paper-rail {
-  --travel: max(720svh, 3960px);
+  --travel: max(560svh, 3040px);
 }
 
 .showcase .work-rail[inert] {

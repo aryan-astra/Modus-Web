@@ -64,11 +64,34 @@ const grid = [
   "11100000",
   "11111000",
   "11111110",
-  "01111111",
-  "01111000",
-  "00110000",
-  "00100000",
+  "11111111",
+  "11111000",
+  "11011000",
+  "10001100",
+  "00001100",
 ].join("");
+
+function InkPointer() {
+  return (
+    <svg viewBox="0 0 36 43" width="34" height="41" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="ink-steel" x1="0" y1="0" x2="0.7" y2="1">
+          <stop stopColor="#515359" />
+          <stop offset=".38" stopColor="#232428" />
+          <stop offset=".68" stopColor="#090a0c" />
+          <stop offset="1" stopColor="#252731" />
+        </linearGradient>
+        <pattern id="ink-brush" width="3" height="1.35" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+          <path d="M0 .5H3" stroke="white" strokeOpacity=".085" strokeWidth=".46"/>
+        </pattern>
+        <path id="ink-body" d="M2.1 3.8Q2 1 4.46 2.65L32.4 22.3Q35.25 24.46 31.46 25.6L22.5 27.4L27.16 36.5Q28.56 39.1 25.82 40.4L23.8 41.22Q21.3 42 20.1 39.6L15.42 30.2L7.18 37.18Q4.46 39.25 4.26 35.8Z"/>
+      </defs>
+      <use href="#ink-body" fill="url(#ink-steel)" stroke="#06070d" strokeWidth="2.6"/>
+      <use href="#ink-body" fill="url(#ink-brush)" stroke="white" strokeWidth="1.65" strokeLinejoin="round"/>
+      <path d="M12.5 17.5H10.2V23H12.5M17.2 17.5H19.5V23H17.2" stroke="#fff" strokeWidth="1.4"/>
+    </svg>
+  );
+}
 export function TourStage({ children }: { children: ReactNode }) {
   const [tour] = useState(createTour);
   const surface = useRef<HTMLDivElement>(null);
@@ -98,28 +121,7 @@ export function TourStage({ children }: { children: ReactNode }) {
       <div ref={surface} className="flight" aria-hidden="true">
         <div className="wing">
           <i />
-          <svg viewBox="0 0 40 42" width="38" height="40" fill="none">
-            <defs>
-              <linearGradient id="fold" x1="0" y1="0" x2=".45" y2="1">
-                <stop stopColor="white" />
-                <stop offset="1" stopColor="#bedaff" />
-              </linearGradient>
-              <linearGradient id="tip">
-                <stop stopColor="#275af5" />
-                <stop offset="1" stopColor="#8dcaff" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M2 2 37 22Q39 24 36 25L22 27 14 39Q12 41 11 38Z"
-              fill="url(#fold)"
-              stroke="#132341"
-              strokeWidth="1.6"
-              strokeLinejoin="round"
-            />
-            <path d="M3 3 22 27 13 39 16 24Z" fill="url(#tip)" />
-            <path d="M3 3 36 23 16 24Z" fill="white" />
-            <path d="m17 24 5 3-9 12Z" fill="#3154b2" />
-          </svg>
+          <InkPointer />
           <div className="shards">
             {grid
               .split("")

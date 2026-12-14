@@ -60,7 +60,7 @@ export function TourPointer({target,label,onLand,click=true}:Props){
       .to(flight,{p:1,duration:.68,ease:"power2.inOut",onUpdate:draw},0)
       .call(()=>{gsap.set(overlay,read());land()},[],.68)
       .fromTo(note,{opacity:0,scale:.92},{opacity:1,scale:1,duration:.28},.68)
-      .to(overlay,{opacity:0,duration:.32},2.43);
+      .to(overlay,{opacity:0,duration:.32},3.1);
     if(click)tl.to(arrow,{scale:.74,yoyo:true,repeat:1,duration:.105},.59)
       .fromTo(ring,{scale:.18,opacity:1},{scale:1.3,opacity:0,duration:.54},.68);
     const resize=()=>{if(flight.p===1)gsap.set(overlay,read());else Object.assign(point,read())};

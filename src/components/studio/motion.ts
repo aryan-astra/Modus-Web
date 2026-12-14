@@ -21,7 +21,7 @@ export function runStudio(root:HTMLElement, still:boolean){
       const t=gsap.utils.clamp(0,1,(progress-from)/(to-from));
       return t*t*(3-2*t);
     };
-    const entry=still?1:step(.815,.939);
+    const entry=still?1:step(.834,.996);
     home.toggleAttribute("data-tour",still ? root.getBoundingClientRect().bottom<75:entry>.37);
     next.style.setProperty("--entry",String(entry));
     next.inert=entry<.05;
@@ -36,7 +36,7 @@ export function runStudio(root:HTMLElement, still:boolean){
     paper.style.opacity=String(alpha);
     paper.style.background=tile?"transparent":"white";
     paper.inert=scale<.52;
-    portal.style.opacity=String(step(.832,.948));
+    portal.style.opacity=String(step(.847,.986));
     fallback.style.opacity=tile?"0":String(step(.24,.45)*(1-step(.786,.9)));
     fallback.style.transform="scale("+(1+6*dive)+")";
     // Only redraw when the scroll or pointer pose changes.
@@ -52,7 +52,7 @@ export function runStudio(root:HTMLElement, still:boolean){
   observer.observe(paper);observer.observe(stage);
   resize();
   const tween=still?ScrollTrigger.create({trigger:root,start:"bottom 75px",onToggle:render,onRefresh:render}):
-    gsap.to(state,{p:1,ease:"none",onUpdate:render,scrollTrigger:{trigger:root,start:"top top",end:"bottom bottom",scrub:.94,invalidateOnRefresh:true}});
+    gsap.to(state,{p:1,ease:"none",onUpdate:render,scrollTrigger:{trigger:root,start:"top top",endTrigger:next,end:"top 70px",scrub:.94,invalidateOnRefresh:true}});
   const move=(e:PointerEvent)=>{
     if(e.pointerType!=="mouse"||state.p<.25||state.p>.8)return;
     gsap.to(state,{tilt:(e.clientX/width-.5)*.34,duration:.75,ease:"power2.out",overwrite:"auto",onUpdate:render});

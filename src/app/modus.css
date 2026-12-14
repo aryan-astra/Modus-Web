@@ -211,3 +211,40 @@ html[data-quiet]{scroll-behavior:auto}
 @media print{.modus .inside{display:none}}
 
 
+
+.inner main{width:min(86%,1210px);margin:auto;min-height:95vh;padding:clamp(135px,13vw,212px) 0 92px}
+.inner{background:radial-gradient(ellipse 80% 560px at 85% -4%,#b4d4ff,transparent),#fafbff}
+.inner h1{font-size:clamp(67px,9vw,150px);margin-bottom:clamp(56px,7vw,135px)}
+.reading{display:grid;grid-template-columns:26% 65%;gap:8%;align-items:start}
+.reading nav{position:sticky;top:110px;display:grid;gap:15px;font-weight:540;color:#505c73}
+.reading a:hover,.inner article a{color:#174de3}
+.inner article a{text-decoration:underline;text-underline-offset:4px}
+.inner article{min-width:0}
+.inner article section{border-top:1px solid #bac6dd;padding:32px 0 52px;scroll-margin-top:90px;overflow-wrap:anywhere}
+.inner article h2{font-size:clamp(32px,3vw,66px);letter-spacing:-.055em;margin-bottom:22px}
+.inner article :is(p,li){font-size:clamp(16px,1.23vw,21px);margin:14px 0;color:#424d60;line-height:1.72}
+.inner ol{list-style:decimal;padding-left:24px}
+.inner code{font-size:.87em;color:var(--ink)}
+.inner details{padding:18px 0;border-bottom:1px solid #d1daeb}
+.inner summary{cursor:pointer;font-weight:560;font-size:18px}
+.popup{background:#18191c;box-shadow:0 22px 36px -26px #192a5f9c;border-radius:20px;color:white;width:min(100%,460px);font:14px "Geist Variable",sans-serif;letter-spacing:-.018em;padding:18px;margin:32px 0 14px}
+.popup strong,.popup button,.popup>div:first-of-type{display:flex;align-items:center;gap:8px}
+.popup strong{font-size:19px;margin-bottom:17px}
+.popup strong svg{outline:1px solid #fff5;border-radius:5px}
+.popup>div:first-of-type{background:#101012;padding:4px;border-radius:12px}
+.popup button{width:100%;padding:9px 6px;justify-content:center;border-radius:9px}
+.popup button[aria-pressed=true]{background:#36373b}
+.popup>div:last-child{animation:float-in .28s}
+.popup button[role=switch]{padding:14px 4px 8px;text-align:left;justify-content:space-between;font-weight:550}
+.popup small{display:block;color:#b6b7bf;font-size:12px;font-weight:400;margin-top:4px}
+.popup i{width:34px;height:20px;padding:3px;border-radius:20px;background:#646570;flex:none}
+.popup i:before{display:block;content:"";background:white;width:14px;height:14px;border-radius:50%;transition:transform .23s}
+.popup [aria-checked=true] i{background:white}
+.popup [aria-checked=true] i:before{background:#1b1c20;transform:translateX(14px)}
+@media(max-width:759px){
+ .reading{display:block}.reading nav{position:static;display:flex;flex-wrap:wrap;gap:10px 20px;margin-bottom:36px;font-size:14px}
+ .inner article section{padding:24px 0 36px}
+ .inner h1{font-size:clamp(52px,13vw,80px);margin-bottom:32px}
+ .popup{padding:13px;font-size:13px}
+}
+

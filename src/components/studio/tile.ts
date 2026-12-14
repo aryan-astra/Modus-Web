@@ -10,7 +10,7 @@ export type Pose = {
 };
 
 const centerStrokeWidth = 0.215;
-const centerStrokeFront = 0.225;
+const centerStrokeFront = 0.23;
 const faceFront = 0.16;
 const lockAt = 0.714;
 const exitAt = 0.824;
@@ -289,6 +289,27 @@ export function buildTile(canvas: HTMLCanvasElement) {
 
   let w = 0;
   let h = 0;
+  // The final click starts a single clock-driven pulse. Keep rendering only
+  // until the front has passed the corners, even if the wheel stops mid-wave.
+  let pulseStart = 0, pulseFrame = 0, armed = true;
+  function renderPulse() {
+    pulseFrame = 0;
+    const expansion = Math.min(1, (performance.now() - pulseStart) / 1640);
+    backdrop.visible = expansion < 1;
+    pulse.uniforms.expansion.value = expansion;
+    pulse.uniforms.energy.value = T.MathUtils.smoothstep(expansion, 0, 0.1) *
+      (1 - T.MathUtils.smoothstep(expansion, 0.87, 1));
+    seam.emissiveIntensity = 0.2 + 0.42 * pulse.uniforms.energy.value;
+    renderer.render(scene, camera);
+    if (backdrop.visible) pulseFrame = requestAnimationFrame(renderPulse);
+  }
+  function stopPulse() {
+    cancelAnimationFrame(pulseFrame);
+    pulseFrame = 0;
+    backdrop.visible = false;
+    seam.emissiveIntensity = 0.2;
+  }
+
   function draw(p: Pose, width: number, height: number) {
     if (width !== w || height !== h) {
       w = width;
@@ -356,20 +377,26 @@ export function buildTile(canvas: HTMLCanvasElement) {
 
     const lift = step(exitAt + 0.01, 0.886);
     core.visible = t < 0.93;
-    core.position.set(0, 1.25 * lift, 0.19 + 0.34 * lift + 0.33 * step(0.18,0.265) * (1-step(0.657,0.71)));
+    core.position.set(0, 1.25 * lift, 0.195 + 0.34 * lift + 0.33 * step(0.18,0.265) * (1-step(0.657,0.71)));
     core.rotation.x = 0.93 * lift;
     enamel.emissive.setScalar(1 - step(0.16, 0.34));
 
-    const energy = step(lockAt,0.735) * (1-step(0.821,0.844));
-    backdrop.visible = energy > 0;
-    pulse.uniforms.expansion.value = T.MathUtils.clamp((t-lockAt) / (0.844-lockAt),0,1);
-    pulse.uniforms.energy.value = energy;
-    seam.emissiveIntensity = 0.2 + 0.42 * energy;
-    renderer.render(scene, camera);
+    if (t < lockAt - 0.025) armed = true;
+    if (t < lockAt || t >= 0.85) stopPulse();
+    if (armed && t >= lockAt) {
+      armed = false;
+      if (t < exitAt) {
+        pulseStart = performance.now();
+        renderPulse();
+        return;
+      }
+    }
+    if (!pulseFrame) renderer.render(scene, camera);
   }
   return {
     draw,
     dispose() {
+      stopPulse();
       for (const parent of layers) {
         parent.children.forEach((child) => (child as T.Mesh).geometry.dispose());
       }

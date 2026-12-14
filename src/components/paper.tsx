@@ -1,4 +1,5 @@
 "use client";
+import { sampleModel as model } from "./brand";
 import { TourPointer } from "./tour-pointer";
 import { useSequence } from "./use-sequence";
 import { Fragment, useState, type PointerEvent } from "react";
@@ -7,7 +8,6 @@ import { Check, Printer } from "lucide-react";
 const formats = ["Digest", "Folio", "Blueprint"] as const;
 type PdfLayout = (typeof formats)[number];
 const title = "First Light";
-import { sampleModel as model } from "./brand";
 const date = "2026-12-14";
 const printDate = "Dec 14, 2026";
 const turns = [
@@ -192,7 +192,7 @@ export function Papers() {
         <TourPointer
           target={tour[beat]?.[0]}
           label={tour[beat]?.[1]}
-          onLand={() => choose(beat)}
+          onLand={() => { if(beat>=0)choose(beat) }}
         />
         {file === 0 ? (
           <div className="sheets" data-mono={mono}>

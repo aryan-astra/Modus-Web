@@ -1,41 +1,16 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "@fontsource-variable/dm-sans";
+import "@fontsource/instrument-serif/latin-italic.css";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import "./modus.css";
 
 export const metadata: Metadata = {
-  title: "ChatGPT++ — Performance-first enhancement layer for ChatGPT",
-  description:
-    "ChatGPT++ is a Chrome extension that enhances ChatGPT with performance fixes, bulk actions, chat vault, context intelligence, and more. No tracking. No external servers.",
-  openGraph: {
-    title: "ChatGPT++ — Performance-first enhancement layer for ChatGPT",
-    description:
-      "Performance-first enhancement layer for serious ChatGPT users.",
-    type: "website",
-  },
+  title: { default: "Modus for ChatGPT", template: "%s · Modus" },
+  description: "Inspect replies, organize conversations and export your work with Modus, an open-source browser extension for ChatGPT.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased bg-black text-white grain`}
-      >
-        {children}
-      </body>
-    </html>
-  );
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <html lang="en" data-scroll-behavior="smooth"><body>{children}</body></html>;
 }

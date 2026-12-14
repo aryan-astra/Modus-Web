@@ -1,0 +1,10 @@
+:root{--font-geist-sans:"Geist Variable",sans-serif;--font-geist-mono:"Geist Mono Variable",monospace;--ink:#0b101c;--blue:#184ef5;--paper:#f7f9ff;--gutter:clamp(24px,6vw,125px)}
+body:has(.modus){background:var(--paper);color:var(--ink)}
+.modus{font-family:"DM Sans Variable",sans-serif;letter-spacing:-.025em;line-height:1.45;-webkit-font-smoothing:antialiased;overflow:clip}
+.modus ::selection{background:#174bff;color:white}
+.modus em{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;letter-spacing:-.04em}
+.modus button{cursor:pointer}
+.modus :focus-visible{outline:3px solid #598fff;outline-offset:4px}
+.modus section[id]{scroll-margin-top:72px}
+.wordmark{display:inline-flex;gap:10px;align-items:center;font-size:26px;letter-spacing:-.065em;font-weight:680;line-height:1}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

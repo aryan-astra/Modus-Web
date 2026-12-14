@@ -33,9 +33,9 @@ export function runStudio(root: HTMLElement, still: boolean) {
     if (still) return;
     const front = 1.32 * Math.max(width, height / 2.25);
     const size = Math.min(width * 0.68, height * 0.58);
-    const dive = step(0.754, 0.989);
+    const dive = step(0.804, 0.989);
     const centerWidth =
-      front * Math.pow((0.1075 * size) / front, step(0, 0.385));
+      front * Math.pow((0.1075 * size) / front, step(0, 0.362));
     const scale = centerWidth / front;
     const alpha = 1 - step(0.164, 0.268);
     paper.style.transform = "scale(" + scale + ")";
@@ -45,7 +45,7 @@ export function runStudio(root: HTMLElement, still: boolean) {
     portal.style.opacity = String(step(0.847, 0.986));
     fallback.style.opacity = tile
       ? "0"
-      : String(step(0.24, 0.45) * (1 - step(0.786, 0.9)));
+      : String(step(0.3, 0.52) * (1 - step(0.825, 0.902)));
     fallback.style.transform = "scale(" + (1 + 6 * dive) + ")";
     // Only redraw when the scroll or pointer pose changes.
     if (progress < 0.987)
@@ -54,7 +54,7 @@ export function runStudio(root: HTMLElement, still: boolean) {
           progress,
           centerWidth,
           dive,
-          tilt: state.tilt * step(0.28, 0.53) * (1 - step(0.71, 0.79)),
+          tilt: state.tilt * step(0.28, 0.49) * (1 - step(0.59, 0.686)),
         },
         width,
         height,
@@ -91,9 +91,9 @@ export function runStudio(root: HTMLElement, still: boolean) {
         },
       });
   const move = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse" || state.p < 0.25 || state.p > 0.8) return;
+    if (e.pointerType !== "mouse" || state.p < 0.28 || state.p > 0.686) return;
     gsap.to(state, {
-      tilt: (e.clientX / width - 0.5) * 0.34,
+      tilt: (e.clientX / width - 0.5) * 0.27,
       duration: 0.75,
       ease: "power2.out",
       overwrite: "auto",

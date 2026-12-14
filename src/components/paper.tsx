@@ -26,7 +26,10 @@ function Page({ layout }: { layout: PdfLayout }) {
         <div className="paper-imprint">
           <svg aria-hidden="true" viewBox="0 0 128 128">
             <rect x="7" y="7" width="114" height="114" rx="17" fill="#151515" />
-            <path fill="white" d="M26 26h31v22H46v32h11v22H26zM102 26H71v22h11v32H71v22h31zM58 49h12v30H58z" />
+            <path
+              fill="white"
+              d="M26 26h31v22H46v32h11v22H26zM102 26H71v22h11v32H71v22h31zM58 49h12v30H58z"
+            />
           </svg>
           Modus
         </div>
@@ -88,7 +91,9 @@ const previews = [
       format: "chatgpt-enhanced-export",
       version: 1,
       exportedAt: `${date}T08:00:00.000Z`,
-      conversations: [{ title, model, messageCount: messages.length, messages }],
+      conversations: [
+        { title, model, messageCount: messages.length, messages },
+      ],
     },
     null,
     2,
@@ -127,7 +132,8 @@ function previewLine(file: number, line: string, index: number) {
   if (line.startsWith("## ") || line.startsWith("[")) {
     return <span className="preview-key">{line}</span>;
   }
-  if (line.startsWith("---")) return <span className="preview-rule">{line}</span>;
+  if (line.startsWith("---"))
+    return <span className="preview-rule">{line}</span>;
   return line;
 }
 
@@ -192,7 +198,9 @@ export function Papers() {
         <TourPointer
           target={tour[beat]?.[0]}
           label={tour[beat]?.[1]}
-          onLand={() => { if(beat>=0)choose(beat) }}
+          onLand={() => {
+            if (beat >= 0) choose(beat);
+          }}
         />
         {file === 0 ? (
           <div className="sheets" data-mono={mono}>

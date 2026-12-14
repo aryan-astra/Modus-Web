@@ -72,15 +72,24 @@ export function Directory() {
         <ul>
           {entries.map(([name, link, description]) => (
             <li key={link}>
-              <a href={link}><b>{name}</b> <span>&mdash; {description}</span></a>
+              <a href={link}>
+                <b>{name}</b> <span>&mdash; {description}</span>
+              </a>
             </li>
           ))}
         </ul>
         <hr />
         <div className="index-bottom">
-          <a className="tour-link" href="#features">Scroll down for the tour</a>
+          <a className="tour-link" href="#features">
+            Scroll down for the tour
+          </a>
           <div className="stamps">
-            <a href="https://developer.mozilla.org/en-US/docs/Web/HTML" aria-label="Learn about HTML"><b aria-hidden="true">&lt;/&gt;</b> HTML</a>
+            <a
+              href="https://developer.mozilla.org/en-US/docs/Web/HTML"
+              aria-label="Learn about HTML"
+            >
+              <b aria-hidden="true">&lt;/&gt;</b> HTML
+            </a>
             <a href={repo} aria-label="Modus open source repository">
               <b aria-hidden="true">★</b> OPEN
               <br />

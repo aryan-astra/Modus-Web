@@ -1,0 +1,50 @@
+.papers{position:relative;padding:clamp(120px,13vw,260px) 8%;display:grid;align-items:center;gap:10%;grid-template-columns:49% 41%;min-height:94svh;background:radial-gradient(ellipse at 18% 56%,var(--wash),transparent 64%),#fafbff;--wash:#c2d5f8}
+.papers[data-choice="1"]{--wash:#ead2b7}
+.papers[data-choice="2"]{--wash:#9dbfff}
+.sheets{perspective:1500px;position:relative;width:70%;margin:auto;aspect-ratio:1/1.37;container-type:inline-size}
+.sheet{position:absolute;inset:0;background:white;padding:9%;font-family:Arial,sans-serif;letter-spacing:0;box-shadow:0 1px 4px #29395714,0 26px 48px -18px #18315b40;overflow:hidden;user-select:none;transition:transform .88s cubic-bezier(.2,.75,.22,1),filter .4s;--rule:#e1e3ea}
+.sheet[data-place="1"]{transform:translate3d(30%,-5%,-124px) rotateY(-18deg) rotateZ(17deg)}
+.sheet[data-place="2"]{transform:translate3d(-29%,3%,-120px) rotateY(16deg) rotateZ(-18deg)}
+.sheet[data-place="0"]{transform:rotateY(7deg) rotateZ(-4deg);z-index:2;animation:flip .75s cubic-bezier(.18,.75,.23,1)}
+@keyframes flip{40%{transform:translate3d(6%,0,45px) rotateY(35deg) rotateZ(3deg)}}
+.sheets:hover .sheet[data-place="0"]{transform:translateZ(85px)}
+.sheets[data-mono=true] .sheet{filter:grayscale(1)}
+.imprint{display:flex;align-items:center;gap:1.4cqw;font:bold 3cqw Arial;letter-spacing:-.045em;padding-bottom:4cqw}
+.imprint svg{width:4cqw;height:4cqw}
+.sheet h3{font-weight:bold;line-height:1.2;font-size:7.2cqw;letter-spacing:-.042em;margin-top:3cqw}
+.sheet .dateline{font-size:2.35cqw;color:#616573;margin:2cqw 0 5cqw}
+.sheet .row{display:grid;grid-template-columns:22% 78%;padding:3.3cqw 0;border-top:1px solid var(--rule);font-size:2.95cqw;line-height:1.4}
+.sheet b{font-size:2.7cqw}
+.sheet[data-style="Folio"]{background:#fffefa;color:#27231e;font-family:Georgia,serif}
+.sheet[data-style="Folio"] .imprint{border-bottom:1px solid #ded8cd}
+.sheet[data-style="Folio"] h3{font-weight:500;font-size:8.4cqw}
+.sheet[data-style="Folio"] .row{display:block;padding:2.35cqw 0;font-size:3.05cqw}
+.sheet[data-style="Folio"] b{font:700 2.1cqw Arial;letter-spacing:.14em;text-transform:uppercase;color:#8a4029;display:block;margin-bottom:1cqw}
+.sheet[data-style="Blueprint"]{color:#15243b;--rule:#becfe8}
+.sheet[data-style="Blueprint"] :is(h3,b){color:#184fb3}
+.sheet[data-style="Blueprint"] :is(b,.dateline){font-family:monospace;font-size:2.41cqw}
+.sheet[data-style="Blueprint"] .row{grid-template-columns:27% 73%}
+.paper-info p,.explain p,.confidential p,.inner article p,.inner article li{font-size:clamp(17px,1.35vw,24px);line-height:1.6;letter-spacing:-.017em;color:#45506a;margin:28px 0}
+.choices,.paper-actions,.tint{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.choices button{padding:11px 19px;border-radius:25px;border:1px solid #17191f45;font-size:15px;font-weight:540;transition:background .3s,color .3s}
+.choices button:hover{background:#fff}
+.choices button[aria-pressed=true]{background:var(--blue);color:white;border-color:transparent}
+.tint{margin-top:22px}
+.tint i{height:19px;width:19px;display:grid;place-items:center;border:1px solid #697289;border-radius:5px}
+.tint[aria-checked=true] i{background:var(--ink);color:#fff}
+.paper-actions{margin-top:32px;gap:24px;font-weight:580}
+@media(max-width:1030px){.papers{padding-inline:6%;gap:7%;grid-template-columns:47% 46%}.choices{gap:5px}.choices button{font-size:14px;padding:9px 13px}.paper-actions{font-size:14px;gap:14px}.paper-actions .pill{padding:0 17px}}
+@media(max-width:759px){
+ .papers{display:flex;flex-direction:column-reverse;padding:78px var(--gutter) 90px;gap:68px}
+ .paper-info{width:100%}.paper-info br{display:none}.paper-info br:after{content:" "}
+ .paper-info h2{max-width:5em}.sheets{width:min(70%,330px)}
+ .choices button{font-size:13px;padding:9px 12px}.paper-actions{gap:16px}
+ .paper-info p{margin:20px 0}
+}
+@media print{
+ @page{size:A4 portrait;margin:0}
+ body:has(.papers) :is(.mast,.reel,.workspace,.paper-info,.sheet[aria-hidden=true],main>section:not(.papers),footer){display:none!important}
+ .modus:has(.papers),.papers,.sheets,.sheet[data-place="0"]{margin:0;display:block;position:static;padding:0;min-height:0;width:100%;height:auto;perspective:none;background:white;box-shadow:none;transform:none!important;animation:none!important;opacity:1!important}
+ .sheets{width:210mm;aspect-ratio:auto}
+ .sheet[data-place="0"]{padding:8%}
+}

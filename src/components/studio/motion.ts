@@ -28,8 +28,11 @@ export function runStudio(root: HTMLElement, still: boolean) {
       "data-tour",
       still ? root.getBoundingClientRect().bottom < 75 : entry > 0.37,
     );
-    next.style.setProperty("--entry", String(entry));
-    next.inert = entry < 0.05;
+    if (entry !== lastEntry) {
+      next.style.setProperty("--entry", String(entry));
+      next.inert = entry < 0.05;
+      lastEntry = entry;
+    }
     if (still) return;
     const front = 1.32 * Math.max(width, height / 2.25);
     const size = Math.min(width * 0.68, height * 0.58);
@@ -60,6 +63,7 @@ export function runStudio(root: HTMLElement, still: boolean) {
         height,
       );
   }
+  let lastEntry = -1;
   const resize = () => {
     width = stage.clientWidth;
     height = stage.clientHeight;
@@ -106,9 +110,11 @@ export function runStudio(root: HTMLElement, still: boolean) {
     canvas.style.opacity = "0";
     render();
   };
-  if (!still) {
-    stage.addEventListener("pointermove", move);
-    canvas.addEventListener("webglcontextlost", lose);
+  let idle: number | undefined;
+  const loadTile = () => {
+    if (idle !== undefined) window.cancelIdleCallback(idle);
+    window.removeEventListener("scroll", loadTile);
+    if (closed) return;
     import("./tile")
       .then(({ buildTile }) => {
         if (closed) return;
@@ -117,9 +123,21 @@ export function runStudio(root: HTMLElement, still: boolean) {
         render();
       })
       .catch(lose);
+  };
+  if (!still) {
+    stage.addEventListener("pointermove", move);
+    canvas.addEventListener("webglcontextlost", lose);
+    // Prioritize the HTML directory. Begin loading early if visitors scroll
+    // before the first idle slot, without delaying touch or wheel handling.
+    if (window.requestIdleCallback && !scrollY) {
+      idle = window.requestIdleCallback(loadTile, { timeout: 450 });
+      window.addEventListener("scroll", loadTile, { passive: true, once: true });
+    } else loadTile();
   }
   return () => {
     closed = true;
+    if (idle !== undefined) window.cancelIdleCallback(idle);
+    window.removeEventListener("scroll", loadTile);
     observer.disconnect();
     if ("scrollTrigger" in tween) tween.scrollTrigger?.kill();
     tween.kill();

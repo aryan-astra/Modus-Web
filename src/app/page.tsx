@@ -1,5 +1,5 @@
 import { CodeWater } from "@/components/studio/code-water";
-import { Download, ArrowUpRight } from "lucide-react";
+import { Download } from "lucide-react";
 import { download } from "@/components/brand";
 import { Inside } from "@/components/inside";
 import { Footer } from "@/components/footer";
@@ -32,7 +32,7 @@ export default function Home() {
               Get Modus
             </a>
             <a className="guide" href="/docs">
-              Install guide <ArrowUpRight size={17} />
+              Install guide
             </a>
           </div>
         </section>

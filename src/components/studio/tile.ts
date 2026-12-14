@@ -3,10 +3,10 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 export type Pose = {
-  progress:number;
-  centerWidth:number;
-  tilt:number;
-  dive:number;
+  progress: number;
+  centerWidth: number;
+  tilt: number;
+  dive: number;
 };
 
 export function buildTile(canvas: HTMLCanvasElement) {
@@ -182,41 +182,63 @@ export function buildTile(canvas: HTMLCanvasElement) {
     }
     // The front enamel surface is at z=.225. Project it to precisely the
     // same width as the receding HTML until its ink disappears.
-    const focal = h / (2 * Math.tan(camera.fov * Math.PI / 360));
-    const distance = .225 + focal * .215 / p.centerWidth;
-    camera.position.z = .161 + (distance - .161) * Math.pow(.22 / (distance - .161),p.dive);
-    const t=p.progress;
-    const step=(from:number,to:number)=>T.MathUtils.smoothstep(t,from,to);
+    const focal = h / (2 * Math.tan((camera.fov * Math.PI) / 360));
+    const distance = 0.225 + (focal * 0.215) / p.centerWidth;
+    camera.position.z =
+      0.161 + (distance - 0.161) * Math.pow(0.22 / (distance - 0.161), p.dive);
+    const t = p.progress;
+    const step = (from: number, to: number) =>
+      T.MathUtils.smoothstep(t, from, to);
     // Each part brakes near the socket and seats with a short rebound.
-    const lock=(from:number,to:number)=> 1-step(from,to)-.026*(step(to-.035,to)-step(to,to+.032));
-    const orbit=step(.26,.52)*(1-step(.54,.739));
-    const latch=step(.59,.637)-step(.637,.701);
-    group.rotation.set(.29*orbit-.04*latch, -.88*orbit + p.tilt, -.29*orbit+.04*latch, "YXZ");
-    const cases=[back,pins,line,frame,lid];
-    cases.forEach((part,i)=>{
-      const side=i%2===0?-1:1;
-      const entry=1-step(.165+i*.034,.44+i*.036);
-      const gap=lock(.43+i*.029,.583+i*.02);
-      const z=[-.18,-.05,-.03,.001,.09][i];
-      part.visible=entry<.999;
-      part.position.set(side*entry*3.15,entry*(i-2)*.63,z-(1.46-i*.28)*gap);
-      part.rotation.set(side*.48*entry,side*.66*entry,side*entry*.81);
+    const lock = (from: number, to: number) =>
+      1 -
+      step(from, to) -
+      0.026 * (step(to - 0.035, to) - step(to, to + 0.032));
+    const orbit = step(0.26, 0.52) * (1 - step(0.54, 0.739));
+    const latch = step(0.59, 0.637) - step(0.637, 0.701);
+    group.rotation.set(
+      0.29 * orbit - 0.04 * latch,
+      -0.88 * orbit + p.tilt,
+      -0.29 * orbit + 0.04 * latch,
+      "YXZ",
+    );
+    const cases = [back, pins, line, frame, lid];
+    cases.forEach((part, i) => {
+      const side = i % 2 === 0 ? -1 : 1;
+      const entry = 1 - step(0.165 + i * 0.034, 0.44 + i * 0.036);
+      const gap = lock(0.43 + i * 0.029, 0.583 + i * 0.02);
+      const z = [-0.18, -0.05, -0.03, 0.001, 0.09][i];
+      part.visible = entry < 0.999;
+      part.position.set(
+        side * entry * 3.15,
+        entry * (i - 2) * 0.63,
+        z - (1.46 - i * 0.28) * gap,
+      );
+      part.rotation.set(
+        side * 0.48 * entry,
+        side * 0.66 * entry,
+        side * entry * 0.81,
+      );
     });
-    glyph.forEach((mesh,i)=>{
-      const side=i?1:-1;
-      const slide=lock(.33+i*.035,.675+i*.021);
-      const away=step(.745,.922);
-      mesh.visible=t>.28;
-      mesh.position.set(side*(slide*2.36+away*1.73),slide*side*.72,.164+.25*(step(.35,.53)-step(.55,.68))+.42*away);
-      mesh.rotation.y=side*(slide*.9+away*.78);
-      mesh.rotation.z=(i?Math.PI:0)+side*(slide*.45+away*.2);
+    glyph.forEach((mesh, i) => {
+      const side = i ? 1 : -1;
+      const slide = lock(0.33 + i * 0.035, 0.675 + i * 0.021);
+      const away = step(0.745, 0.922);
+      mesh.visible = t > 0.28;
+      mesh.position.set(
+        side * (slide * 2.36 + away * 1.73),
+        slide * side * 0.72,
+        0.164 + 0.25 * (step(0.35, 0.53) - step(0.55, 0.68)) + 0.42 * away,
+      );
+      mesh.rotation.y = side * (slide * 0.9 + away * 0.78);
+      mesh.rotation.z = (i ? Math.PI : 0) + side * (slide * 0.45 + away * 0.2);
     });
-    const lift=step(.74,.888);
-    core.position.set(0,lift*1.62,.19+lift*.39);
-    core.rotation.x=lift*1.3;
-    enamel.emissive.setScalar(1-step(.16,.34));
-    blue.emissive.setRGB(.012,.075,.48).multiplyScalar(1+3*latch);
-    renderer.render(scene,camera);
+    const lift = step(0.74, 0.888);
+    core.position.set(0, lift * 1.62, 0.19 + lift * 0.39);
+    core.rotation.x = lift * 1.3;
+    enamel.emissive.setScalar(1 - step(0.16, 0.34));
+    blue.emissive.setRGB(0.012, 0.075, 0.48).multiplyScalar(1 + 3 * latch);
+    renderer.render(scene, camera);
   }
   return {
     draw,

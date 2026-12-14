@@ -1,4 +1,5 @@
 "use client";
+import {useSequence} from "./use-sequence";
 import { useRef, useState, useEffect } from "react";
 import {
   ArrowUpRight,
@@ -14,15 +15,15 @@ import { Mark, repo, download } from "./brand";
 const layers = [
   [
     "ChatGPT",
-    "Modus reads the responses that ChatGPT already loads. When a value is missing, Activity leaves it unreported.",
+    "ChatGPT sends a reply. Modus reads the model and usage details included with it. Missing values stay blank.",
   ],
   [
     "Modus",
-    "A Manifest V3 extension adds controls to the page. Your browser handles the work, from grouping chats to laying out PDFs.",
+    "The extension adds controls to the page. Your browser groups the conversations and lays out each PDF.",
   ],
   [
     "Local storage",
-    "Settings stay in the browser. Transcript saving starts off. If you turn it on, the extension saves local copies of chats you open.",
+    "Your settings stay in the browser. Modus saves a local copy of each chat you open only if you enable Save transcripts.",
   ],
 ];
 
@@ -57,7 +58,8 @@ function Bloom() {
 
 export function Inside() {
   const ref = useRef<HTMLDivElement>(null);
-  const [active, set] = useState(1);
+  const [active, set] = useState(0);
+  const rail=useSequence(layers.length,set);
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const area = ref.current!;
@@ -74,65 +76,37 @@ export function Inside() {
             scale: 1,
             ease: "power2.out",
             scrollTrigger: {
-              trigger: ".papers",
+              trigger: ".paper-rail",
               start: "top bottom",
-              end: "center 45%",
-              scrub: 0.38,
+              end: "top 12%",
+              scrub: 1.12,
             },
           },
         );
-        gsap.fromTo(
-          ".stack",
-          { rotateX: 8, rotateZ: -5, scale: 0.7 },
-          {
-            rotateX: 56,
-            rotateZ: -39,
-            scale: 1,
-            ease: "power1.inOut",
-            scrollTrigger: {
-              trigger: ".system",
-              start: "top 90%",
-              end: "center 53%",
-              scrub: 0.42,
-            },
-          },
-        );
-        gsap.from(".wafer", {
-          z: 0,
-          ease: "power2.inOut",
-          scrollTrigger: {
-            trigger: ".system",
-            start: "top 85%",
-            end: "center 47%",
-            scrub: 0.45,
-          },
+        gsap.fromTo(".stack",{rotateX:12,rotateZ:-8,scale:.75},{
+          rotateX:57,rotateZ:-42,scale:1,ease:"sine.inOut",
+          scrollTrigger:{trigger:".architecture-rail",start:"top 93%",end:"top 2%",scrub:1.12}
         });
-        gsap.from(".pixels i", {
-          x: (i) => Math.sin(i * 13) * 600,
-          y: (i) => Math.cos(i * 6.7) * 260,
-          rotation: (i) => i * 11,
-          scale: 0,
-          stagger: 0.007,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".confidential",
-            start: "top 88%",
-            end: "center 58%",
-            scrub: 0.3,
-          },
-        });
+        gsap.from(".wafer",{z:0,ease:"sine.inOut",scrollTrigger:{
+          trigger:".architecture-rail",start:"top 80%",end:"top -25%",scrub:1.2
+        }});
+        gsap.fromTo(".pixels i",{
+          x:i=>Math.sin(i*2.4)*145, y:i=>Math.cos(i*2.4)*135,
+          z:i=> -55-((i*37)%430), rotationY:i=>i%2?-68:68,rotationZ:i=>35*Math.sin(i),scale:.28,opacity:.06
+        },{x:0,y:0,z:0,rotationY:0,rotationZ:0,scale:1,opacity:1,stagger:{amount:.68,grid:[8,8],from:"center"},duration:1.65,ease:"sine.inOut",
+          scrollTrigger:{trigger:".bloom-rail",start:"top 70%",end:"bottom 115%",scrub:1.22}});
       });
     }, area.parentElement!);
     return () => animated.revert();
   }, []);
   return (
     <div ref={ref} className="inside">
-      <section id="architecture" className="system">
+      <div className="journey architecture-rail" ref={rail} id="architecture"><section className="system">
         <div className="explain">
           <h2>
             Under the <em>hood.</em>
           </h2>
-          <p>Follow a reply through your browser.</p>
+          
           <div className="layer-choices" role="group" aria-label="Architecture">
             {layers.map(([name], i) => (
               <button
@@ -167,7 +141,7 @@ export function Inside() {
           </div>
         </div>
       </section>
-      <section id="privacy" className="confidential">
+      </div><div className="journey bloom-rail" id="privacy"><section className="confidential">
         <div className="private-copy">
           <ShieldCheck size={42} strokeWidth={1.45} />
           <h2>
@@ -176,8 +150,7 @@ export function Inside() {
             <em>yours.</em>
           </h2>
           <p>
-            Modus has no analytics or chat server. Update checks go to GitHub
-            without your messages.
+            Modus processes chats in your browser. It checks GitHub for updates without sending your messages.
           </p>
           <a className="guide" href="/privacy">
             Read the privacy policy
@@ -196,7 +169,7 @@ export function Inside() {
           </a>
         </div>
       </section>
-      <section className="last">
+      </div><section className="last">
         <h2>
           Meet <em>Modus.</em>
         </h2>

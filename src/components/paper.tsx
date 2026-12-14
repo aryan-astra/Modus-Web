@@ -1,5 +1,6 @@
 "use client";
 import { sampleModel as model } from "./brand";
+import { samples } from "./paper-samples";
 import { TourPointer } from "./tour-pointer";
 import { useSequence } from "./use-sequence";
 import { Fragment, useState, type PointerEvent } from "react";
@@ -20,6 +21,7 @@ const turns = [
 ];
 
 function Page({ layout }: { layout: PdfLayout }) {
+  const { title, turns } = samples[layout];
   return (
     <div className="paper-document">
       <div className="paper-doc-header">

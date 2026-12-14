@@ -38,7 +38,7 @@
   --paper-mono: Consolas, "Liberation Mono", monospace;
   --paper-body: 11;
   --paper-leading: 1.45;
-  --paper-gap: 10;
+  --paper-gap: 8;
   --paper-column: 66;
   --paper-title: 23;
   position: absolute;
@@ -49,8 +49,10 @@
     0 2px 8px #0002,
     0 28px 66px -14px #0009;
   transition:
-    transform 0.82s cubic-bezier(0.22, 0.68, 0.19, 1),
-    opacity 0.3s;
+    transform 1.25s cubic-bezier(0.4, 0, 0.16, 1),
+    opacity 0.93s ease,
+    filter 0.85s ease;
+  transform-origin: 50% 90%;
 }
 .sheet[data-place="1"] {
   opacity: 0.72;
@@ -65,13 +67,7 @@
 }
 .sheet[data-place="0"] {
   z-index: 2;
-  transition: none;
-  animation: paper-reveal 0.45s ease-out;
-}
-@keyframes paper-reveal {
-  from {
-    opacity: 0.4;
-  }
+  transform: translate(0, 0) rotate(0deg) scale(1);
 }
 .sheet[data-style="Folio"] {
   --paper-ink: #27231e;
@@ -80,8 +76,8 @@
   --paper-rule: #ded8cd;
   --paper-color: #fffefa;
   --paper-body: 12;
-  --paper-leading: 1.56;
-  --paper-gap: 12;
+  --paper-leading: 1.45;
+  --paper-gap: 9;
   --paper-column: 0;
   --paper-title: 28;
 }
@@ -89,9 +85,9 @@
   --paper-ink: #15243b;
   --paper-accent: #184fb3;
   --paper-rule: #becfe8;
-  --paper-body: 11.5;
-  --paper-leading: 1.5;
-  --paper-gap: 14;
+  --paper-body: 11;
+  --paper-leading: 1.42;
+  --paper-gap: 9;
   --paper-column: 80;
   --paper-title: 26;
 }
@@ -516,4 +512,34 @@
     font: 10pt / 1.6 var(--font-geist-mono);
     letter-spacing: normal;
   }
+}
+.paper-copy svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-block: calc(9 * var(--paper-point));
+  font-family: var(--paper-sans);
+}
+.paper-copy blockquote {
+  font: italic calc(16 * var(--paper-point))/1.2 var(--paper-serif);
+  color: var(--paper-accent);
+  margin: calc(12 * var(--paper-point)) 0 0;
+  padding-left: calc(10 * var(--paper-point));
+  border-left: calc(2 * var(--paper-point)) solid currentColor;
+}
+.paper-source {
+  display:block;
+  font: calc(9 * var(--paper-point))/1.5 var(--paper-mono);
+  color:var(--paper-muted);
+  margin-top: calc(9 * var(--paper-point));
+}
+.paper-equation {
+  text-align:center;
+  font: italic calc(14 * var(--paper-point))/1.35 var(--paper-serif);
+  margin-bottom: calc(6 * var(--paper-point));
+}
+.sheets[data-mono="true"] .paper-document { filter:grayscale(1); }
+.paper-lens {pointer-events:none}
+@media print {
+ .paper-rail .sheet[data-place="0"] {transition:none;}
 }

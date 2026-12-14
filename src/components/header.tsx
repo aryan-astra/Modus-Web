@@ -17,7 +17,9 @@ function Release() {
     async function check() {
       if (document.hidden) return;
       try {
-        const response = await fetch("/api/release", {signal:controller.signal});
+        const response = await fetch("/api/release", {
+          signal: controller.signal,
+        });
         if (response.ok) setTag((await response.json()).tag);
       } catch {
         // Leave the release link available when offline.
@@ -32,7 +34,15 @@ function Release() {
       document.removeEventListener("visibilitychange", check);
     };
   }, []);
-  return <a className="release-tag" href={download} aria-label={"Latest Modus release " + tag}>{tag || "Releases"}</a>;
+  return (
+    <a
+      className="release-tag"
+      href={download}
+      aria-label={"Latest Modus release " + tag}
+    >
+      {tag || "Releases"}
+    </a>
+  );
 }
 
 export function Header() {
@@ -53,7 +63,10 @@ export function Header() {
   }, []);
   return (
     <header className="mast" data-open={open}>
-      <div className="identity"><Brand /><Release /></div>
+      <div className="identity">
+        <Brand />
+        <Release />
+      </div>
       <nav id="pages" aria-label="Main">
         {links.map(([name, path]) => (
           <a href={path} key={name} onClick={() => setOpen(false)}>

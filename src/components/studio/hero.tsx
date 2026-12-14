@@ -48,7 +48,8 @@ export function Hero() {
             </em>
           </h1>
           <p>
-            Check which model answered, put your chats in order, and save the conversations worth keeping.
+            Check which model answered, put your chats in order, and save the
+            conversations worth keeping.
           </p>
           <div className="cta">
             <a className="pill" href={download}>

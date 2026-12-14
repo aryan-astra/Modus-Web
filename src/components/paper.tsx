@@ -1,5 +1,5 @@
 "use client";
-import {useSequence} from "./use-sequence";
+import { useSequence } from "./use-sequence";
 import { useState } from "react";
 import { ArrowUpRight, Check, Printer } from "lucide-react";
 import { Mark } from "./brand";
@@ -37,62 +37,65 @@ function Page({ format }: { format: string }) {
 
 export function Papers() {
   const [chosen, set] = useState(0);
-  const rail=useSequence(formats.length,set);
+  const rail = useSequence(formats.length, set);
   const [mono, tint] = useState(false);
   return (
-    <div className="journey paper-rail" id="exports" ref={rail}><section className="papers" data-choice={chosen}>
-      <div className="sheets" data-mono={mono}>
-        {formats.map((format, i) => (
-          <article
-            className="sheet"
-            key={format}
-            data-style={format}
-            data-place={(i - chosen + 3) % 3}
-            aria-hidden={i !== chosen}
-            aria-label={format + " sample"}
-          >
-            <Page format={format} />
-          </article>
-        ))}
-      </div>
-      <div className="paper-info">
-        <h2>
-          From chat <br />
-          to <em>page.</em>
-        </h2>
-        <p>
-          Choose a layout for your PDF, or save the chat as Markdown, plain text, JSON or a context package.
-        </p>
-        <div className="choices" role="group" aria-label="Sample PDF layout">
+    <div className="journey paper-rail" id="exports" ref={rail}>
+      <section className="papers" data-choice={chosen}>
+        <div className="sheets" data-mono={mono}>
           {formats.map((format, i) => (
-            <button
+            <article
+              className="sheet"
               key={format}
-              aria-pressed={chosen === i}
-              onClick={() => set(i)}
+              data-style={format}
+              data-place={(i - chosen + 3) % 3}
+              aria-hidden={i !== chosen}
+              aria-label={format + " sample"}
             >
-              {format}
-            </button>
+              <Page format={format} />
+            </article>
           ))}
         </div>
-        <button
-          className="tint"
-          role="checkbox"
-          aria-checked={mono}
-          onClick={() => tint(!mono)}
-        >
-          <i>{mono && <Check size={14} />}</i>Black and white
-        </button>
-        <div className="paper-actions">
-          <button className="pill" onClick={() => window.print()}>
-            <Printer size={17} />
-            Print sample
+        <div className="paper-info">
+          <h2>
+            From chat <br />
+            to <em>page.</em>
+          </h2>
+          <p>
+            Choose a layout for your PDF, or save the chat as Markdown, plain
+            text, JSON or a context package.
+          </p>
+          <div className="choices" role="group" aria-label="Sample PDF layout">
+            {formats.map((format, i) => (
+              <button
+                key={format}
+                aria-pressed={chosen === i}
+                onClick={() => set(i)}
+              >
+                {format}
+              </button>
+            ))}
+          </div>
+          <button
+            className="tint"
+            role="checkbox"
+            aria-checked={mono}
+            onClick={() => tint(!mono)}
+          >
+            <i>{mono && <Check size={14} />}</i>Black and white
           </button>
-          <a className="guide" href="/docs#export">
-            Export guide
-            <ArrowUpRight size={16} />
-          </a>
+          <div className="paper-actions">
+            <button className="pill" onClick={() => window.print()}>
+              <Printer size={17} />
+              Print sample
+            </button>
+            <a className="guide" href="/docs#export">
+              Export guide
+              <ArrowUpRight size={16} />
+            </a>
+          </div>
         </div>
-      </div>
-    </section></div>
+      </section>
+    </div>
   );
 }

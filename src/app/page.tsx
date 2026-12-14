@@ -1,6 +1,6 @@
 import { CodeWater } from "@/components/studio/code-water";
 import { Download, ArrowUpRight } from "lucide-react";
-import {download} from "@/components/brand";
+import { download } from "@/components/brand";
 import { Inside } from "@/components/inside";
 import { Footer } from "@/components/footer";
 import "./paper.css";
@@ -19,20 +19,24 @@ export default function Home() {
         <Papers />
         <Inside />
       </main>
-      <div className="signoff"><CodeWater/><section className="last">
-        <h2>
-          Meet <em>Modus.</em>
-        </h2>
-        <div className="cta">
-          <a className="pill" href={download}>
-            <Download size={19} />
-            Get Modus
-          </a>
-          <a className="guide" href="/docs">
-            Install guide <ArrowUpRight size={17} />
-          </a>
-        </div>
-      </section><Footer /></div>
+      <div className="signoff">
+        <CodeWater />
+        <section className="last">
+          <h2>
+            Meet <em>Modus.</em>
+          </h2>
+          <div className="cta">
+            <a className="pill" href={download}>
+              <Download size={19} />
+              Get Modus
+            </a>
+            <a className="guide" href="/docs">
+              Install guide <ArrowUpRight size={17} />
+            </a>
+          </div>
+        </section>
+        <Footer />
+      </div>
     </div>
   );
 }

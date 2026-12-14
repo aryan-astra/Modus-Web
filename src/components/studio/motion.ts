@@ -72,7 +72,7 @@ export function runStudio(root: HTMLElement, still: boolean) {
       x: wide * (0.5 + (mobile ? 0 : 0.226) * (1 - center)),
       y:
         high * (0.5 + (mobile ? 0.215 : -0.015) * (1 - center)) +
-        sway * Math.sin(elapsed * .87) * 6,
+        sway * Math.sin(elapsed * 0.87) * 6,
       size:
         Math.min(
           mobile ? wide * 0.43 : wide * 0.217,
@@ -81,7 +81,7 @@ export function runStudio(root: HTMLElement, still: boolean) {
         (1 + center * 0.24),
       yaw:
         sway * (-0.42 + px * 0.2 + 0.045 * Math.sin(elapsed * 0.64)) +
-        open * (1.38 - 0.62 * smooth((p - .35)/.3)) +
+        open * (1.38 - 0.62 * smooth((p - 0.35) / 0.3)) +
         turn * (1 - center),
       pitch: sway * (0.27 + py * 0.15 + 0.04 * Math.sin(elapsed)) + 0.41 * open,
       roll: sway * (-0.205 + 0.024 * Math.cos(elapsed)) - 0.48 * open,

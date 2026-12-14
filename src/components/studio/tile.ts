@@ -156,14 +156,18 @@ export function buildTile(canvas: HTMLCanvasElement) {
   const enamel = ceramic.clone();
   const core = plate(0.215, 0.07, 0.02, enamel, 0.19);
   // The contact rails sit inside the housing, visible only as it opens.
-  const pins=new T.InstancedMesh(new RoundedBoxGeometry(.023,.085,.046,2,.008),silver,44);
-  const pin=new T.Matrix4();
-  for(let n=0;n<44;n++){
-    const a=(n%11-5)*.098;
-    const b=n%22<11?-.78:.78;
-    pin.makeRotationZ(n<22?0:Math.PI/2);
-    pin.setPosition(n<22?a:b,n<22?b:a,0);
-    pins.setMatrixAt(n,pin);
+  const pins = new T.InstancedMesh(
+    new RoundedBoxGeometry(0.023, 0.085, 0.046, 2, 0.008),
+    silver,
+    44,
+  );
+  const pin = new T.Matrix4();
+  for (let n = 0; n < 44; n++) {
+    const a = ((n % 11) - 5) * 0.098;
+    const b = n % 22 < 11 ? -0.78 : 0.78;
+    pin.makeRotationZ(n < 22 ? 0 : Math.PI / 2);
+    pin.setPosition(n < 22 ? a : b, n < 22 ? b : a, 0);
+    pins.setMatrixAt(n, pin);
   }
   group.add(pins);
   core.scale.y = 2.25;
@@ -187,7 +191,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
     camera.setViewOffset(w, h, w / 2 - p.x, h / 2 - p.y, w, h);
     group.rotation.set(p.pitch, p.yaw, p.roll, "YXZ");
     back.position.z = -0.18 - p.open * 1.04;
-    pins.position.z = -.05 - p.open * .81;
+    pins.position.z = -0.05 - p.open * 0.81;
     line.position.z = -0.03 - p.open * 0.63;
     frame.position.z = 0.001 - p.open * 0.31;
     glyph.forEach((mesh, i) => {
@@ -198,7 +202,9 @@ export function buildTile(canvas: HTMLCanvasElement) {
       );
     });
     core.position.set(0, p.dive * 1.7, 0.19 + 0.75 * p.open);
-    enamel.color.copy(ceramic.color).lerp(blue.color, T.MathUtils.smoothstep(p.open,0,.65));
+    enamel.color
+      .copy(ceramic.color)
+      .lerp(blue.color, T.MathUtils.smoothstep(p.open, 0, 0.65));
     enamel.emissive.copy(blue.emissive).multiplyScalar(p.open);
     renderer.render(scene, camera);
   }
@@ -207,7 +213,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
     dispose() {
       group.children.forEach((child) => (child as T.Mesh).geometry.dispose());
       pins.dispose();
-      [ink, silver, blue, face, ceramic,enamel].forEach((m) => m.dispose());
+      [ink, silver, blue, face, ceramic, enamel].forEach((m) => m.dispose());
       env.dispose();
       renderer.dispose();
     },

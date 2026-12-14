@@ -1,228 +1,85 @@
-import { gsap } from "gsap";
+import {gsap} from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { paintCurrent } from "./current";
-import type { buildTile, Pose } from "./tile";
+import type {buildTile} from "./tile";
 
-export function runStudio(root: HTMLElement, still: boolean) {
-  const get = <T extends HTMLElement>(selector: string) =>
-    root.querySelector<T>(selector)!;
-  const field = get<HTMLCanvasElement>(".current"),
-    canvas = get<HTMLCanvasElement>(".tile"),
-    stage = get(".view");
-  const model = get(".substitute"),
-    surface = get(".turn"),
-    title = get(".opening"),
-    portal = get(".portal");
-  const hint = get(".scrollcue");
-  const next = document.getElementById("features")!;
-  const clamp = (a: number) => Math.max(0, Math.min(1, a));
-  function smooth(a: number) {
-    const v = clamp(a);
-    return v * v * (3 - 2 * v);
-  }
-  let tile: ReturnType<typeof buildTile>,
-    gone = false,
-    visible = true,
-    drag = false,
-    lastX = 0;
-  let wide = 0,
-    high = 0,
-    progress = 0,
-    tilt = 0,
-    turn = 0,
-    px = 0,
-    py = 0,
-    frame = 0;
-  const start = performance.now();
-  let previous = start;
-  function draw(time: number) {
-    frame = 0;
-    if (
-      !visible ||
-      gone ||
-      !wide ||
-      !high ||
-      document.hidden ||
-      progress >= 0.945
-    )
-      return;
-    const delta = Math.max(0, Math.min(80, time - previous));
-    if (
-      !still &&
-      progress === 0 &&
-      !drag &&
-      Math.abs(turn) < 0.01 &&
-      delta < 30
-    ) {
-      wake();
-      return;
-    }
-    previous = time;
-    const mobile = wide < 760;
-    const elapsed = still ? 0 : (time - start) / 1000;
-    const born = still ? 1 : smooth(elapsed / 2.8);
-    const p = progress,
-      center = smooth(p / 0.49),
-      open = smooth((p - 0.105) / 0.355) * (1 - smooth((p - 0.525) / 0.285)),
-      dive = smooth((p - 0.66) / 0.295);
-    turn += (tilt - turn) * (1 - Math.exp(-delta / 138));
-    if (!drag) tilt *= Math.exp(-delta / 172);
-    const sway = born * (1 - center);
-    const pose: Pose = {
-      x: wide * (0.5 + (mobile ? 0 : 0.226) * (1 - center)),
-      y:
-        high * (0.5 + (mobile ? 0.215 : -0.015) * (1 - center)) +
-        sway * Math.sin(elapsed * 0.87) * 6,
-      size:
-        Math.min(
-          mobile ? wide * 0.43 : wide * 0.217,
-          high * (mobile ? 0.233 : 0.37),
-        ) *
-        (1 + center * 0.24),
-      yaw:
-        sway * (-0.42 + px * 0.2 + 0.045 * Math.sin(elapsed * 0.64)) +
-        open * (1.38 - 0.62 * smooth((p - 0.35) / 0.3)) +
-        turn * (1 - center),
-      pitch: sway * (0.27 + py * 0.15 + 0.04 * Math.sin(elapsed)) + 0.41 * open,
-      roll: sway * (-0.205 + 0.024 * Math.cos(elapsed)) - 0.48 * open,
-      open,
-      dive,
-    };
-    if (tile) tile.draw(pose, wide, high);
-    else {
-      model.style.width = pose.size + "px";
-      model.style.transform =
-        "translate(" +
-        pose.x +
-        "px," +
-        pose.y +
-        "px) translate(-50%,-50%) perspective(780px) rotateX(" +
-        pose.pitch +
-        "rad) rotateY(" +
-        pose.yaw +
-        "rad) rotateZ(" +
-        -pose.roll +
-        "rad) scale(" +
-        (1 + 8 * dive) +
-        ")";
-    }
-    if (!still && p < 1) frame = requestAnimationFrame(draw);
-  }
-  function wake() {
-    if (!frame && !gone) frame = requestAnimationFrame(draw);
-  }
-  function resize() {
-    if (wide === stage.clientWidth && high === stage.clientHeight) return;
-    wide = stage.clientWidth;
-    high = stage.clientHeight;
-    paintCurrent(field);
-    wake();
-  }
-  function update(value: number) {
-    progress = value;
-    const exit = smooth(value / 0.32);
-    title.style.transform =
-      "translate3d(" + -exit * 20 + "%,0,0) scale(" + (1 - exit * 0.2) + ")";
-    title.style.opacity = String(1 - exit);
-    title.inert = exit > 0.85;
-    hint.style.opacity = String(1 - smooth(value / 0.11));
-    hint.inert = value > 0.1;
-    field.style.transform =
-      "translate3d(" +
-      -value * 7 +
-      "%," +
-      value * 12 +
-      "%,0) scale(" +
-      (1 + value * 0.48) +
-      ")";
-    portal.style.opacity = String(smooth((value - 0.802) / 0.141));
-    const entry = still ? 1 : smooth((value - 0.846) / 0.119);
-    next.style.setProperty("--entry", String(entry));
-    next.inert = entry < 0.08;
-    wake();
-  }
-  function move(e: PointerEvent) {
-    if (still) return;
-    px = e.clientX / wide - 0.5;
-    py = e.clientY / high - 0.5;
-    if (drag) {
-      tilt += (e.clientX - lastX) * 0.014;
-      lastX = e.clientX;
-    }
-  }
-  function grab(e: PointerEvent) {
-    drag = true;
-    lastX = e.clientX;
-    surface.setPointerCapture(e.pointerId);
-  }
-  function release() {
-    drag = false;
-  }
-  const observer = new ResizeObserver(resize);
-  const visibility = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    wake();
-  });
-  observer.observe(stage);
-  visibility.observe(root);
-  document.addEventListener("visibilitychange", wake);
-  if (!still) {
-    root.addEventListener("pointermove", move);
-    surface.addEventListener("pointerdown", grab);
-    surface.addEventListener("lostpointercapture", release);
-  }
-  resize();
-  update(0);
+export function runStudio(root:HTMLElement, still:boolean){
+  const stage=root.querySelector<HTMLElement>(".view")!;
+  const canvas=root.querySelector<HTMLCanvasElement>(".tile")!;
+  const paper=root.querySelector<HTMLElement>(".directory")!;
+  const fallback=root.querySelector<HTMLElement>(".substitute")!;
+  const portal=root.querySelector<HTMLElement>(".portal")!;
+  const home=root.closest<HTMLElement>(".showcase")!;
+  const next=document.getElementById("features")!;
   gsap.registerPlugin(ScrollTrigger);
-  const ctx = gsap.context(() => {
-    if (!still) {
-      const state = { p: 0 };
-      gsap.to(state, {
-        p: 1,
-        ease: "none",
-        onUpdate: () => update(state.p),
-        scrollTrigger: {
-          trigger: root,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 1.08,
-        },
-      });
-    }
-  }, root);
-  const lose = () => {
-    tile?.dispose();
-    tile = undefined;
-    canvas.style.opacity = "0";
-    model.style.opacity = "1";
-    wake();
+  const state={p:0, tilt:0};
+  let width=0,height=0, closed=false;
+  let tile:ReturnType<typeof buildTile>;
+  function render(){
+    if(!width||!height||closed)return;
+    const progress=state.p;
+    const step=(from:number,to:number)=>{
+      const t=gsap.utils.clamp(0,1,(progress-from)/(to-from));
+      return t*t*(3-2*t);
+    };
+    const entry=still?1:step(.855,.995);
+    home.toggleAttribute("data-tour",still ? root.getBoundingClientRect().bottom<75:entry>.37);
+    next.style.setProperty("--entry",String(entry));
+    next.inert=entry<.05;
+    if(still)return;
+    const front=1.32*Math.max(width,height/2.25);
+    const size=Math.min(width*.68,height*.58);
+    const dive=step(.754,.989);
+    const centerWidth=front*Math.pow(.1075*size/front,step(0,.385));
+    const scale=centerWidth/front;
+    const alpha=1-step(.164,.268);
+    paper.style.transform="scale("+scale+")";
+    paper.style.opacity=String(alpha);
+    paper.inert=scale<.52;
+    portal.style.opacity=String(step(.886,.985));
+    fallback.style.opacity=tile?"0":String(step(.24,.45)*(1-step(.786,.9)));
+    fallback.style.transform="scale("+(1+6*dive)+")";
+    // Only redraw when the scroll or pointer pose changes.
+    if(progress>0&&progress<.987)tile?.draw({progress,centerWidth,dive,tilt:state.tilt*step(.28,.53)*(1-step(.71,.79))},width,height);
+  }
+  const resize=()=>{
+    width=stage.clientWidth;
+    height=stage.clientHeight;
+    if(!still)root.style.setProperty("--index-h",paper.offsetHeight+"px");
+    render();
   };
-  canvas.addEventListener("webglcontextlost", lose);
-  import("./tile")
-    .then(({ buildTile }) => {
-      if (gone) return;
-      tile = buildTile(canvas);
-      if (tile) {
-        cancelAnimationFrame(frame);
-        draw(performance.now());
-        model.style.opacity = "0";
-        canvas.style.opacity = "1";
-      }
-    })
-    .catch(lose);
-  return () => {
-    gone = true;
-    ctx.revert();
-    cancelAnimationFrame(frame);
+  const observer=new ResizeObserver(resize);
+  observer.observe(paper);observer.observe(stage);
+  resize();
+  const tween=still?ScrollTrigger.create({trigger:root,start:"bottom 75px",onToggle:render,onRefresh:render}):
+    gsap.to(state,{p:1,ease:"none",onUpdate:render,scrollTrigger:{trigger:root,start:"top top",end:"bottom bottom",scrub:.94,invalidateOnRefresh:true}});
+  const move=(e:PointerEvent)=>{
+    if(e.pointerType!=="mouse"||state.p<.25||state.p>.8)return;
+    gsap.to(state,{tilt:(e.clientX/width-.5)*.34,duration:.75,ease:"power2.out",overwrite:"auto",onUpdate:render});
+  };
+  const lose=()=>{
+    tile?.dispose();tile=undefined;
+    canvas.style.opacity="0";render();
+  };
+  if(!still){
+    stage.addEventListener("pointermove",move);
+    canvas.addEventListener("webglcontextlost",lose);
+    import("./tile").then(({buildTile})=>{
+      if(closed)return;
+      tile=buildTile(canvas);
+      canvas.style.opacity=tile?"1":"0";render();
+    }).catch(lose);
+  }
+  return ()=>{
+    closed=true;
     observer.disconnect();
-    visibility.disconnect();
+    if("scrollTrigger" in tween)tween.scrollTrigger?.kill();
+    tween.kill();gsap.killTweensOf(state);
+    stage.removeEventListener("pointermove",move);
+    canvas.removeEventListener("webglcontextlost",lose);
     tile?.dispose();
-    document.removeEventListener("visibilitychange", wake);
-    root.removeEventListener("pointermove", move);
-    surface.removeEventListener("pointerdown", grab);
-    surface.removeEventListener("lostpointercapture", release);
-    canvas.removeEventListener("webglcontextlost", lose);
-    model.style.opacity = "1";
-    canvas.style.opacity = "0";
+    next.inert=paper.inert=false;
+    next.style.removeProperty("--entry");home.removeAttribute("data-tour");
+    root.style.removeProperty("--index-h");
+    for(const el of [fallback,canvas,portal,paper])el.removeAttribute("style");
   };
 }

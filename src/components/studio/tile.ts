@@ -3,14 +3,10 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 export type Pose = {
-  x: number;
-  y: number;
-  size: number;
-  yaw: number;
-  pitch: number;
-  roll: number;
-  open: number;
-  dive: number;
+  progress:number;
+  centerWidth:number;
+  tilt:number;
+  dive:number;
 };
 
 export function buildTile(canvas: HTMLCanvasElement) {
@@ -125,7 +121,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
   const back = slab(1.9, 0.11, 0.272, ink, -0.18, 0.045);
   const line = slab(1.95, 0.012, 0.29, blue, -0.03, 0.013);
   const frame = slab(1.94, 0.07, 0.29, silver, 0.001, 0.03);
-  slab(1.91, 0.042, 0.273, face, 0.09, 0.029);
+  const lid = slab(1.91, 0.042, 0.273, face, 0.09, 0.029);
   const glyph = [-1, 1].map((sign) => {
     const s = new T.Shape();
     const path = [
@@ -184,29 +180,43 @@ export function buildTile(canvas: HTMLCanvasElement) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     }
-    const distance = h / (Math.tan((camera.fov * Math.PI) / 360) * p.size);
-    // Constant ratios of distance give a steady apparent speed near the lens.
-    camera.position.z = distance * Math.pow(0.56 / distance, p.dive);
-    // Shift the optical centre instead of skewing the model on wide screens.
-    camera.setViewOffset(w, h, w / 2 - p.x, h / 2 - p.y, w, h);
-    group.rotation.set(p.pitch, p.yaw, p.roll, "YXZ");
-    back.position.z = -0.18 - p.open * 1.04;
-    pins.position.z = -0.05 - p.open * 0.81;
-    line.position.z = -0.03 - p.open * 0.63;
-    frame.position.z = 0.001 - p.open * 0.31;
-    glyph.forEach((mesh, i) => {
-      mesh.position.set(
-        (i ? 1 : -1) * (0.22 * p.open + 0.95 * p.dive),
-        0,
-        0.164 + 0.47 * p.open,
-      );
+    // The front enamel surface is at z=.225. Project it to precisely the
+    // same width as the receding HTML until its ink disappears.
+    const focal = h / (2 * Math.tan(camera.fov * Math.PI / 360));
+    const distance = .225 + focal * .215 / p.centerWidth;
+    camera.position.z = .161 + (distance - .161) * Math.pow(.22 / (distance - .161),p.dive);
+    const t=p.progress;
+    const step=(from:number,to:number)=>T.MathUtils.smoothstep(t,from,to);
+    // Each part brakes near the socket and seats with a short rebound.
+    const lock=(from:number,to:number)=> 1-step(from,to)-.026*(step(to-.035,to)-step(to,to+.032));
+    const orbit=step(.26,.52)*(1-step(.54,.739));
+    const latch=step(.59,.637)-step(.637,.701);
+    group.rotation.set(.29*orbit-.04*latch, -.88*orbit + p.tilt, -.29*orbit+.04*latch, "YXZ");
+    const cases=[back,pins,line,frame,lid];
+    cases.forEach((part,i)=>{
+      const side=i%2===0?-1:1;
+      const entry=1-step(.165+i*.034,.44+i*.036);
+      const gap=lock(.43+i*.029,.583+i*.02);
+      const z=[-.18,-.05,-.03,.001,.09][i];
+      part.visible=entry<.999;
+      part.position.set(side*entry*3.15,entry*(i-2)*.63,z-(1.46-i*.28)*gap);
+      part.rotation.set(side*.48*entry,side*.66*entry,side*entry*.81);
     });
-    core.position.set(0, p.dive * 1.7, 0.19 + 0.75 * p.open);
-    enamel.color
-      .copy(ceramic.color)
-      .lerp(blue.color, T.MathUtils.smoothstep(p.open, 0, 0.65));
-    enamel.emissive.copy(blue.emissive).multiplyScalar(p.open);
-    renderer.render(scene, camera);
+    glyph.forEach((mesh,i)=>{
+      const side=i?1:-1;
+      const slide=lock(.33+i*.035,.675+i*.021);
+      const away=step(.745,.922);
+      mesh.visible=t>.28;
+      mesh.position.set(side*(slide*2.36+away*1.73),slide*side*.72,.164+.25*(step(.35,.53)-step(.55,.68))+.42*away);
+      mesh.rotation.y=side*(slide*.9+away*.78);
+      mesh.rotation.z=(i?Math.PI:0)+side*(slide*.45+away*.2);
+    });
+    const lift=step(.74,.888);
+    core.position.set(0,lift*1.62,.19+lift*.39);
+    core.rotation.x=lift*1.3;
+    enamel.emissive.setScalar(1-step(.16,.34));
+    blue.emissive.setRGB(.012,.075,.48).multiplyScalar(1+3*latch);
+    renderer.render(scene,camera);
   }
   return {
     draw,

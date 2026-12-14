@@ -24,7 +24,7 @@ Open [localhost:3000](http://localhost:3000). To check a production build, run `
 
 ## Design and development
 
-The Next.js App Router serves the pages. The studio in `src/components/studio` draws the filament field with Canvas and builds the tile and interactive footer with Three.js. GSAP links the camera and feature demos to scrolling. Visitors can also choose a demo directly. A vector mark covers browsers without WebGL. The system’s reduced motion setting skips the long scroll sequences.
+The Next.js App Router serves the pages. The studio in `src/components/studio` projects the HTML directory onto the white center of a Three.js tile and animates the code in the footer. GSAP links the camera and guided pointer to scrolling. The pointer only changes sample data. It never dispatches browser clicks. Visitors can also choose a demo directly. A vector mark covers browsers without WebGL. The system’s reduced motion setting skips the long scroll sequences.
 
 The header reads `/api/release` on load, when the tab becomes visible and every five minutes while visible. The route caches GitHub’s latest stable release for four minutes. If no version is available, the header still links to Releases.
 

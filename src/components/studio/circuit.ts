@@ -1,19 +1,20 @@
 import * as T from "three";
 
-// A shallow printed overlay on each machined surface. One texture upload per
-// layer keeps all the routing, vias and symbols out of the frame loop.
-export function printCircuit(index: number, opening: number) {
+// A white surface with progressively darker cuts. These values are heights,
+// never colours painted over the metal. The same mask drives the cut finish.
+function heightField(index: number, opening: number) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 512;
   const context = canvas.getContext("2d");
   if (!context) return null;
   const pen = context;
+  pen.fillStyle = "#fff";
+  pen.fillRect(0, 0, canvas.width, canvas.height);
   pen.translate(256, 256);
   pen.lineJoin = pen.lineCap = "round";
-  const bright = index === 1 || index === 4 || index === 6;
-  const trace = bright ? "#192e55" : "#87baff";
-  const signal = bright ? "#1443d1" : "#eef8ff";
-  const ink = "#0f1c35";
+  const trace = "#646464";
+  const signal = "#191919";
+  const ink = "#090909";
 
   function path(points: number[], color: string, weight = 2) {
     pen.beginPath();
@@ -30,7 +31,7 @@ export function printCircuit(index: number, opening: number) {
     pen.fillStyle = ink;
     pen.fill();
     pen.lineWidth = 2;
-    pen.strokeStyle = "#bddeff";
+    pen.strokeStyle = "#898989";
     pen.stroke();
   }
 
@@ -63,7 +64,7 @@ export function printCircuit(index: number, opening: number) {
     via(150, outer, 4);
     via(155, inner + 9, 4);
     for (let i = 0; i < 7; i++) {
-      pen.fillStyle = i === (arm + index) % 7 ? "#77ddff" : signal;
+      pen.fillStyle = i === (arm + index) % 7 ? "#777777" : signal;
       pen.fillRect(-132 + i * 10, outer - 6, 6, 9);
     }
     if (opening) continue;
@@ -76,7 +77,7 @@ export function printCircuit(index: number, opening: number) {
       path(
         [start, 88, start, elbow, end, elbow + 20, end, stop],
         i === 2 ? signal : trace,
-        i === 2 ? 3 : 1.8,
+        i === 2 ? 3.4 : 2.25,
       );
       via(end, stop, 3.6);
     }
@@ -89,25 +90,18 @@ export function printCircuit(index: number, opening: number) {
   if (!opening) {
     // Four solid boards: incoming replies, reported usage, export and local
     // privacy. The top board's etch disappears under the final black finish.
-    pen.beginPath();
-    pen.roundRect(-89, -89, 178, 178, 22);
-    pen.fillStyle = ink;
-    pen.fill();
-    pen.strokeStyle = "#8ec4ff";
-    pen.lineWidth = 3;
-    pen.stroke();
-    pen.strokeStyle = "#ecf6ff";
-    pen.lineWidth = 9;
+    pen.strokeStyle = signal;
+    pen.lineWidth = 10;
     if (index === 0) {
       path(
         [-64, 0, -34, 0, -17, -42, 7, 48, 27, -21, 40, 0, 64, 0],
-        "#ceefff",
+        "#141414",
         8,
       );
     } else if (index === 2) {
       for (let i = 0; i < 3; i++) {
         pen.beginPath();
-        pen.strokeStyle = ["#f5fcff", "#8bd9ff", "#5080ff"][i];
+        pen.strokeStyle = [signal, "#363636", trace][i];
         pen.arc(0, 0, 56 - i * 17, -Math.PI / 2, Math.PI * (1.21 - i * 0.42));
         pen.stroke();
       }
@@ -116,7 +110,7 @@ export function printCircuit(index: number, opening: number) {
       pen.roundRect(-39, -52, 78, 104, 9);
       pen.stroke();
       for (const y of [-23, 0, 23])
-        path([-17, y, y === 23 ? 2 : 17, y], "#aaddff", 6);
+        path([-17, y, y === 23 ? 2 : 17, y], "#333333", 6);
     } else {
       pen.beginPath();
       pen.arc(0, -24, 26, Math.PI, 0);
@@ -125,11 +119,57 @@ export function printCircuit(index: number, opening: number) {
       pen.lineTo(-26, -9);
       pen.roundRect(-41, -9, 82, 60, 12);
       pen.stroke();
-      path([0, 14, 0, 28], "#aaddff", 9);
+      path([0, 14, 0, 28], "#333333", 9);
     }
   }
   const map = new T.CanvasTexture(canvas);
-  map.colorSpace = T.SRGBColorSpace;
-  map.anisotropy = 4;
+  // The cap UVs from ExtrudeGeometry are in model space, centred at zero.
+  map.repeat.set(0.5, 0.5);
+  map.offset.set(0.5, 0.5);
+  map.anisotropy = 2;
   return map;
+}
+
+export function engrave(
+  finish: T.MeshStandardMaterial,
+  index: number,
+  opening: number,
+) {
+  const metal = finish.clone();
+  metal.bumpMap = heightField(index, opening);
+  metal.bumpScale = 1.12;
+  const depth = { value: 1 };
+  // A polished cut catches the environment along its bevel. Keep the floor
+  // darker on silver, where bare metal would otherwise wash out the relief.
+  const silver = index === 1 || index === 4 || index === 6;
+  const inset = new T.Color(silver ? 0x1a2738 : 0x6686aa);
+  if (metal.bumpMap) {
+    metal.onBeforeCompile = (shader) => {
+      shader.uniforms.cutDepth = depth;
+      shader.uniforms.cutFinish = { value: inset };
+      shader.fragmentShader =
+        "uniform float cutDepth; uniform vec3 cutFinish;\n" +
+        shader.fragmentShader.replace(
+          "#include <metalnessmap_fragment>",
+          `#include <metalnessmap_fragment>
+          float cut = (1.0 - texture2D(bumpMap, vBumpMapUv).r) * cutDepth;
+          diffuseColor.rgb = mix(diffuseColor.rgb, cutFinish, cut * 0.84);
+          roughnessFactor = mix(roughnessFactor, 0.33, cut);
+          metalnessFactor = mix(metalnessFactor, 0.74, cut);
+          totalEmissiveRadiance *= 1.0 - cut;`,
+        );
+    };
+    metal.customProgramCacheKey = () => "engraved-plate";
+  }
+  return {
+    metal,
+    setDepth(value: number) {
+      depth.value = value;
+      metal.bumpScale = value * 1.12;
+    },
+    dispose() {
+      metal.bumpMap?.dispose();
+      metal.dispose();
+    },
+  };
 }

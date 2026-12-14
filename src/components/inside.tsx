@@ -154,7 +154,7 @@ export function Inside() {
         <section
           className="system"
           onClickCapture={stop}
-          onKeyDownCapture={stop}
+          onFocusCapture={stop}
         >
           <TourPointer
             target={

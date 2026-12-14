@@ -79,7 +79,7 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
   }
   function draw(time: number) {
     frame = 0;
-    const w = innerWidth,
+    const w = document.documentElement.clientWidth,
       h = innerHeight;
     if (dirty) {
       dirty = false;

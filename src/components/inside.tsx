@@ -1,12 +1,9 @@
 "use client";
-import { TourPointer } from "./tour-pointer";
 import { useSequence } from "./use-sequence";
 import { useRef, useState, useEffect } from "react";
 import {
-  ArrowUpRight,
   Database,
   PanelsTopLeft,
-  ShieldCheck,
 } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -59,35 +56,13 @@ function Bloom() {
 export function Inside() {
   const ref = useRef<HTMLDivElement>(null);
   const [active, set] = useState(0);
-  const [beat, guide] = useState(-1);
-  const rail = useSequence(layers.length, (index) => {
-    guide(index);
-    if (index < 0) set(0);
-  });
-  const stop = () => guide(-1);
+  const rail = useSequence(layers.length, index=>set(Math.max(0,index)));
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const area = ref.current!;
     const animated = gsap.context(() => {
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          ".sheets",
-          { rotateX: 37, rotateZ: -29, yPercent: 18, scale: 0.76 },
-          {
-            rotateX: -5,
-            rotateZ: 0,
-            yPercent: 0,
-            scale: 1,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: ".paper-rail",
-              start: "top bottom",
-              end: "top 12%",
-              scrub: 1.12,
-            },
-          },
-        );
         gsap.fromTo(
           ".stack",
           { rotateX: 12, rotateZ: -8, scale: 0.75 },
@@ -151,26 +126,7 @@ export function Inside() {
   return (
     <div ref={ref} className="inside">
       <div className="journey architecture-rail" ref={rail} id="architecture">
-        <section
-          className="system"
-          onClickCapture={stop}
-          onFocusCapture={stop}
-        >
-          <TourPointer
-            target={
-              beat < 0
-                ? undefined
-                : ".layer-choices button:nth-child(" + (beat + 1) + ")"
-            }
-            label={
-              [
-                "Read the reply",
-                "Add controls in the browser",
-                "Keep settings on this device",
-              ][beat]
-            }
-            onLand={() => set(beat)}
-          />
+        <section className="system">
           <div className="explain">
             <h2>
               Under the <em>hood.</em>
@@ -195,7 +151,7 @@ export function Inside() {
               {layers[active][1]}
             </p>
             <a className="guide" href={repo}>
-              Explore the source <ArrowUpRight size={18} />
+              Explore the source 
             </a>
           </div>
           <div className="cutaway" aria-hidden="true">
@@ -218,7 +174,7 @@ export function Inside() {
       <div className="journey bloom-rail" id="privacy">
         <section className="confidential">
           <div className="private-copy">
-            <ShieldCheck size={42} strokeWidth={1.45} />
+            
             <h2>
               Your chats stay <br />
               <em>yours.</em>
@@ -229,7 +185,7 @@ export function Inside() {
             </p>
             <a className="guide" href="/privacy">
               Read the privacy policy
-              <ArrowUpRight size={17} />
+              
             </a>
           </div>
           <div className="bloom">
@@ -240,7 +196,7 @@ export function Inside() {
                 <strong>Release updates</strong>
                 <small>View the latest version</small>
               </span>
-              <ArrowUpRight size={21} />
+              
             </a>
           </div>
         </section>

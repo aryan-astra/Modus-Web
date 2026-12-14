@@ -29,7 +29,6 @@ export function useSequence(count: number, onChange: (step: number) => void) {
         },
         onUpdate: () => {
           const step = Math.min(count - 1, Math.floor(state.p * count));
-          area.style.setProperty("--journey", String(state.p));
           if (state.p === 0) {
             if (previous >= 0) enter(-1);
             previous = -1;

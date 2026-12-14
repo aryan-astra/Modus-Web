@@ -76,7 +76,7 @@
 @media(prefers-reduced-motion:reduce),print{.tour-pointer{display:none}}
 @media(max-width:759px){.tour-pointer span{font-size:12px}}
 .showcase .work-rail{--travel:max(735svh,4140px)}
-.showcase .paper-rail{--travel:max(305svh,1740px)}
+.showcase .paper-rail{--travel:max(500svh,2850px)}
 
 
 .showcase .work-rail[inert]{pointer-events:none}
@@ -85,3 +85,35 @@
 .local-save svg{width:16px}
 .local-save[aria-pressed=true]{background:#e5f0ff;color:#16191e}
 @media(max-width:759px){.workspace .bar{gap:5px}.workspace .bar button:first-child{font-size:11px}}
+
+.showcase .file-types{display:flex;gap:clamp(10px,1.35vw,29px);flex-wrap:wrap;margin:24px 0;border-bottom:1px solid #fff2}
+.file-types button{font-weight:560;color:#b3b9c9;border-bottom:2px solid transparent;line-height:2.6;font-size:clamp(14px,1.13vw,20px)}
+.file-types button[aria-pressed=true]{border-color:var(--tint);color:white}
+.file-types button:hover{color:white}
+.file-preview{position:absolute;inset:-2% -18%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#191c25;border:1px solid #ffffff2c;border-radius:14px;padding:8%;font:500 clamp(12px,3.35cqw,17px)/1.6 var(--font-geist-mono);color:#ccdfff;scrollbar-width:thin;scrollbar-color:#43444c transparent;box-shadow:0 20px 54px #0006;animation:float-in .7s both}
+.sheets[data-code=true] .sheet{visibility:hidden}
+@media screen{
+.showcase .paper-rail,.showcase .architecture-rail{background:var(--night)}
+.showcase .papers{background:radial-gradient(ellipse at 22% 51%,color-mix(in srgb,var(--wash) 17%,transparent),transparent 54%)}
+.showcase .system{background:radial-gradient(ellipse at 74% 54%,#193575,transparent 49%)}
+.showcase .sheet{color:var(--ink)}
+.showcase .paper-info h2{margin-bottom:12px}
+.showcase .paper-info p{font-size:clamp(16px,1.29vw,22px);line-height:1.45;color:#ccd3de;min-height:4em;margin-block:18px}
+.showcase .choices button{border-color:#ffffff52}
+.showcase .choices button:hover{background:#fff2}
+.showcase .choices button[aria-pressed=true],.showcase .tint[aria-checked=true] i{background:#2258ed}
+.showcase .pill{background:#f5f6ff;color:#0e1018}
+.showcase .pill:hover{background:#cee1ff}
+.showcase .signoff{background:radial-gradient(ellipse at 50% 60%,#12254a 0%,#0c0d11 68%)}
+.showcase .signoff .end{background:linear-gradient(transparent,#0c0d11ed)}
+.showcase .end small{color:#a5afc4}
+.showcase .end a:hover{color:var(--tint)}
+}
+@media(max-width:759px){
+.showcase .file-types{margin:12px 0 16px;gap:0;justify-content:space-between}
+.file-types button{font-size:clamp(12px,3.65vw,16px)}
+.showcase .paper-info p{font-size:15px}
+.showcase .paper-rail .sheets{width:min(60vw,calc((100svh - 426px)*.68))}
+.showcase .file-preview{inset:-5% -20%}
+.showcase .papers{gap:clamp(24px,5svh,48px)}
+}

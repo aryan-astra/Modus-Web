@@ -1,11 +1,15 @@
 "use client";
 import { TourPointer } from "./tour-pointer";
 import { useSequence } from "./use-sequence";
-import { useState, type PointerEvent } from "react";
+import { Fragment, useState, type PointerEvent } from "react";
 import { Check, Printer } from "lucide-react";
 
 const formats = ["Digest", "Folio", "Blueprint"] as const;
 type PdfLayout = (typeof formats)[number];
+const title = "First Light";
+const model = "GPT-6";
+const date = "2026-12-14";
+const printDate = "Dec 14, 2026";
 const turns = [
   "Write a launch line for First Light, a sunrise running club.",
   "Catch the city before it wakes.",
@@ -26,20 +30,24 @@ function Page({ layout }: { layout: PdfLayout }) {
           </svg>
           Modus
         </div>
-        <h3>First Light</h3>
+        <h3>{title}</h3>
         <div className="paper-meta">
-          <span>Dec 14, 2026</span>
+          <span>{printDate}</span>
           <span>{turns.length} messages</span>
-          <span>Model: GPT-6</span>
+          <span>Model: {model}</span>
         </div>
       </div>
       {turns.map((message, index) => (
         <div className="paper-turn" data-prompt={index % 2 === 0} key={index}>
           <div className="paper-speaker">
-            {layout === "Blueprint" && <b>{String(index + 1).padStart(2, "0")}</b>}
+            {layout === "Blueprint" && (
+              <b>{String(index + 1).padStart(2, "0")}</b>
+            )}
             {index % 2 ? "ChatGPT" : "You"}
           </div>
-          <div className="paper-copy" dir="auto">{message}</div>
+          <div className="paper-copy" dir="auto">
+            {message}
+          </div>
         </div>
       ))}
     </div>
@@ -67,11 +75,11 @@ const messages = turns.map((text, i) => ({
 }));
 const previews = [
   "",
-  "# First Light\n\nModel: GPT-6\nExported: 2026-12-14\nSource: Modus\nMessages: 6\n\n" +
+  `# ${title}\n\nModel: ${model}\nExported: ${date}\nSource: Modus\nMessages: ${messages.length}\n\n` +
     messages
       .map((m) => "## " + m.role.toUpperCase() + "\n\n" + m.text)
       .join("\n\n"),
-  "FIRST LIGHT\n\nModel:    GPT-6\nExported: 2026-12-14\nSource:   Modus\n\n" +
+  `${title.toUpperCase()}\n\nModel:    ${model}\nExported: ${date}\nSource:   Modus\n\n${"-".repeat(72)}\n\n` +
     messages
       .map((m) => "[" + m.role.toUpperCase() + "]\n" + m.text)
       .join("\n\n"),
@@ -79,18 +87,70 @@ const previews = [
     {
       format: "chatgpt-enhanced-export",
       version: 1,
-      exportedAt: "2026-12-14T08:00:00Z",
-      conversations: [{ title: "First Light", model: "GPT-6", messages }],
+      exportedAt: `${date}T08:00:00.000Z`,
+      conversations: [{ title, model, messageCount: messages.length, messages }],
     },
     null,
     2,
   ),
-  "You are receiving a conversation context from ChatGPT Enhanced. This export contains 6 messages:\n\n" +
+  `You are receiving a conversation context from Modus. This export contains ${messages.length} messages:\n\n` +
     messages
       .map((m) => (m.role === "user" ? "User: " : "Assistant: ") + m.text)
       .join("\n\n") +
-    '\n\n---\nEnd of conversation "First Light". Model: GPT-6',
+    `\n\n---\nEnd of conversation "${title}". Model: ${model}`,
 ];
+
+function previewLine(file: number, line: string, index: number) {
+  if (file === 3) {
+    const property = line.match(/^(\s*)("[^"]+")(: )(.*)$/);
+    if (!property) return line;
+    const [, indent, key, separator, value] = property;
+    return (
+      <>
+        {indent}
+        <span className="preview-key">{key}</span>
+        {separator}
+        <span className="preview-value">{value}</span>
+      </>
+    );
+  }
+  if (index === 0) return <span className="preview-title">{line}</span>;
+  const speaker = file === 4 && line.match(/^(User:|Assistant:)(.*)$/);
+  if (speaker) {
+    return (
+      <>
+        <span className="preview-key">{speaker[1]}</span>
+        {speaker[2]}
+      </>
+    );
+  }
+  if (line.startsWith("## ") || line.startsWith("[")) {
+    return <span className="preview-key">{line}</span>;
+  }
+  if (line.startsWith("---")) return <span className="preview-rule">{line}</span>;
+  return line;
+}
+
+function FilePreview({ file }: { file: number }) {
+  const lines = previews[file].split("\n");
+  return (
+    <figure
+      className="file-preview"
+      data-format={files[file]}
+      aria-label={`${files[file]} sample`}
+    >
+      <pre>
+        {lines.map((line, index) => (
+          <Fragment key={index}>
+            {previewLine(file, line, index)}
+            {index < lines.length - 1 && "\n"}
+          </Fragment>
+        ))}
+      </pre>
+    </figure>
+  );
+}
+
 const tour = [
   [".choices button:first-child", "Start with Digest"],
   [".choices button:nth-child(2)", "Switch to Folio"],
@@ -111,7 +171,6 @@ export function Papers() {
     if (i < 0) {
       set(0);
       tint(false);
-      format(0);
     }
     if (i < 4) format(0);
     if (i === 3) set(2);
@@ -135,42 +194,36 @@ export function Papers() {
           label={tour[beat]?.[1]}
           onLand={() => choose(beat)}
         />
-        <div className="sheets" data-mono={mono} data-code={file !== 0}>
-          {file !== 0 && (
-            <pre
-              key={file}
-              className="file-preview"
-              tabIndex={0}
-              aria-label={files[file] + " sample"}
-            >
-              {previews[file]}
-            </pre>
-          )}
-          {file === 0 && formats.map((layout, i) => (
-            <article
-              className="sheet"
-              key={layout}
-              data-style={layout}
-              data-place={(i - chosen + 3) % 3}
-              aria-hidden={i !== chosen}
-              aria-label={layout + " sample"}
-              onPointerEnter={i === chosen ? moveMagnifier : undefined}
-              onPointerMove={i === chosen ? moveMagnifier : undefined}
-              onPointerLeave={closeMagnifier}
-              onPointerCancel={closeMagnifier}
-            >
-              <Page layout={layout} />
-              {i === chosen && (
-                <div className="paper-magnifier" aria-hidden="true">
-                  <div className="paper-lens">
-                    <Page layout={layout} />
+        {file === 0 ? (
+          <div className="sheets" data-mono={mono}>
+            {formats.map((layout, i) => (
+              <article
+                className="sheet"
+                key={layout}
+                data-style={layout}
+                data-place={(i - chosen + 3) % 3}
+                aria-hidden={i !== chosen}
+                aria-label={layout + " sample"}
+                onPointerEnter={i === chosen ? moveMagnifier : undefined}
+                onPointerMove={i === chosen ? moveMagnifier : undefined}
+                onPointerLeave={closeMagnifier}
+                onPointerCancel={closeMagnifier}
+              >
+                <Page layout={layout} />
+                {i === chosen && (
+                  <div className="paper-magnifier" aria-hidden="true">
+                    <div className="paper-lens">
+                      <Page layout={layout} />
+                    </div>
+                    <div className="paper-lens-rim" />
                   </div>
-                  <div className="paper-lens-rim" />
-                </div>
-              )}
-            </article>
-          ))}
-        </div>
+                )}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <FilePreview key={file} file={file} />
+        )}
         <div className="paper-info">
           <h2>
             From chat <br />
@@ -239,9 +292,7 @@ export function Papers() {
                   "data:text/plain;charset=utf-8," +
                   encodeURIComponent(previews[file])
                 }
-                download={
-                  "First Light." + ["", "md", "txt", "json", "txt"][file]
-                }
+                download={title + "." + ["", "md", "txt", "json", "txt"][file]}
               >
                 Save sample
               </a>

@@ -1,42 +1,99 @@
-import {repo,download} from "../brand";
-import {Release} from "../header";
+import { repo, download } from "../brand";
+import { Release } from "../header";
 
 // Each unit is a whole pixel on the original 64-column drawing.
-function Terminal(){
-return <svg className="terminal" viewBox="0 0 72 60" shapeRendering="crispEdges" fill="#161616" aria-hidden="true">
-<path d="M7 5h3V3h38v2h4v2h3v28h-3v3h-6v2h9v10H7v-2H5v-8h8v-2H7z"/>
-<path fill="#cac9bf" d="M9 5h37v31H9zM7 41h45v7H7z"/>
-<path fill="#ffffef" d="M9 5h37v2H11v28H9zM7 41h45v2H7z"/>
-<path fill="#777770" d="M47 6h3v2h3v26h-3v2h-3zM15 37h29v3H15zM49 42h4v6h-4z"/>
-<path d="M13 9h29v22H13zM31 44h13v2H31zM36 33h5v1h-5z"/>
-<path fill="#393c4a" d="M15 11h25v18H15z"/>
-<path fill="#13162a" d="M15 14h25v15H15z"/>
-<path fill="#fafaff" d="M20 13h6v4h-2v6h2v4h-6zM35 13h-6v4h2v6h-2v4h6zM27 17h1v6h-1z"/>
-<path fill="#21ad44" d="M12 44h3v2h-3z"/>
-<path d="M5 51h42v2h3v5H1v-5h4zM55 43h7v2h2v6h3v2h2v5H57v-5h2v-2h3v-6h-7z"/>
-<path fill="#c5c4b9" d="M6 52h40v2h2v2H3v-2h3zM60 53h6v2h1v2h-8v-2h1z"/>
-<path fill="#686864" d="M7 53h36v1H7zM16 55h19v1H16zM62 53h1v2h-1z"/>
-<path fill="#0000ee" d="M61 8h2v4h3v2h-3v4h-2v-4h-3v-2h3zM65 22h2v2h-2zM1 27h3v3H1z"/>
-</svg>
+function Terminal() {
+  return (
+    <svg
+      className="terminal"
+      viewBox="0 0 72 60"
+      shapeRendering="crispEdges"
+      fill="#161616"
+      aria-hidden="true"
+    >
+      <path d="M7 5h3V3h38v2h4v2h3v28h-3v3h-6v2h9v10H7v-2H5v-8h8v-2H7z" />
+      <path fill="#cac9bf" d="M9 5h37v31H9zM7 41h45v7H7z" />
+      <path fill="#ffffef" d="M9 5h37v2H11v28H9zM7 41h45v2H7z" />
+      <path
+        fill="#777770"
+        d="M47 6h3v2h3v26h-3v2h-3zM15 37h29v3H15zM49 42h4v6h-4z"
+      />
+      <path d="M13 9h29v22H13zM31 44h13v2H31zM36 33h5v1h-5z" />
+      <path fill="#393c4a" d="M15 11h25v18H15z" />
+      <path fill="#13162a" d="M15 14h25v15H15z" />
+      <path
+        fill="#fafaff"
+        d="M20 13h6v4h-2v6h2v4h-6zM35 13h-6v4h2v6h-2v4h6zM27 17h1v6h-1z"
+      />
+      <path fill="#21ad44" d="M12 44h3v2h-3z" />
+      <path d="M5 51h42v2h3v5H1v-5h4zM55 43h7v2h2v6h3v2h2v5H57v-5h2v-2h3v-6h-7z" />
+      <path fill="#c5c4b9" d="M6 52h40v2h2v2H3v-2h3zM60 53h6v2h1v2h-8v-2h1z" />
+      <path fill="#686864" d="M7 53h36v1H7zM16 55h19v1H16zM62 53h1v2h-1z" />
+      <path
+        fill="#0000ee"
+        d="M61 8h2v4h3v2h-3v4h-2v-4h-3v-2h3zM65 22h2v2h-2zM1 27h3v3H1z"
+      />
+    </svg>
+  );
 }
-const entries=[
- ["Feature tour","#features","Inspect a reply, tidy the sidebar and select chats."],
- ["Export samples","#exports","Try three layouts for your conversations."],
- ["Installation","/docs","Set up the extension in your browser."],
- ["Source code",repo,"Browse the project on GitHub."],
+const entries = [
+  [
+    "Feature tour",
+    "#features",
+    "Inspect a reply, tidy the sidebar and select chats.",
+  ],
+  ["Export samples", "#exports", "Try three layouts for your conversations."],
+  ["Installation", "/docs", "Set up the extension in your browser."],
+  ["Source code", repo, "Browse the project on GitHub."],
 ];
-export function Directory(){
-return <div className="directory">
-  <div className="index-page">
-    <div className="index-head"><Terminal/><div><h1 id="title">Modus</h1><p>A browser extension for ChatGPT</p></div></div>
-    <hr/>
-    <div className="index-strip"><span>Latest version: <Release/></span><span><a href={download}>Download</a> &nbsp;|&nbsp; <a href="/privacy">Privacy</a></span></div>
-    <hr/>
-    <h2>Contents</h2>
-    <ul>{entries.map(([name,link,description])=><li key={link}><a href={link}>{name}</a><span> &mdash; {description}</span></li>)}</ul>
-    <hr/>
-    <div className="index-bottom"><p><b aria-hidden="true">↓</b> Scroll down for the tour</p>
-    <div className="stamps" aria-hidden="true"><span><b>&lt;/&gt;</b> HTML</span><span><b>★</b> OPEN<br/>SOURCE</span></div></div>
-  </div>
-</div>
+export function Directory() {
+  return (
+    <div className="directory">
+      <div className="index-page">
+        <div className="index-head">
+          <Terminal />
+          <div>
+            <h1 id="title">Modus</h1>
+            <p>A browser extension for ChatGPT</p>
+          </div>
+        </div>
+        <hr />
+        <div className="index-strip">
+          <span>
+            Latest version: <Release />
+          </span>
+          <span>
+            <a href={download}>Download</a> &nbsp;|&nbsp;{" "}
+            <a href="/privacy">Privacy</a>
+          </span>
+        </div>
+        <hr />
+        <h2>Contents</h2>
+        <ul>
+          {entries.map(([name, link, description]) => (
+            <li key={link}>
+              <a href={link}>{name}</a>
+              <span> &mdash; {description}</span>
+            </li>
+          ))}
+        </ul>
+        <hr />
+        <div className="index-bottom">
+          <p>
+            <b aria-hidden="true">↓</b> Scroll down for the tour
+          </p>
+          <div className="stamps" aria-hidden="true">
+            <span>
+              <b>&lt;/&gt;</b> HTML
+            </span>
+            <span>
+              <b>★</b> OPEN
+              <br />
+              SOURCE
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }

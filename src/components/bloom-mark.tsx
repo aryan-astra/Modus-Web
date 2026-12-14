@@ -104,36 +104,60 @@ export function watchTab() {
   const frames: string[] = [];
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let timer: number | undefined;
-  let title = "",
-    phase = 0;
-  const icon = document.createElement("link");
-  icon.rel = "icon";
-  icon.type = "image/svg+xml";
-  icon.sizes = "any";
+  const inactive = "Modus is inactive";
+  let phase = 0;
+  let originalTitle: string | undefined;
+  let icon: HTMLLinkElement | null = null;
+  let originalHref: string | null = null;
   function restore() {
     window.clearInterval(timer);
-    if (!icon.isConnected) return;
-    icon.remove();
-    if (document.title === "Modus is inactive") document.title = title;
+    timer = undefined;
+    if (originalTitle !== undefined && document.title === inactive)
+      document.title = originalTitle;
+    originalTitle = undefined;
+    if (icon) {
+      if(originalHref === null) icon.remove();
+      else icon.setAttribute("href", originalHref);
+      icon = null;
+    }
+    phase = 0;
   }
   function tick() {
+    if (!icon) return;
     icon.href = frames[phase] ??= iconAt(phase);
     phase = (phase + 1) % 8;
   }
   function update() {
     restore();
     if (!document.hidden) return;
-    title = document.title;
-    document.title = "Modus is inactive";
+    if (document.title !== inactive) originalTitle = document.title;
+    document.title = inactive;
+    // Change the existing SVG link in place. Some browsers keep displaying
+    // the most recently loaded icon after a temporary link is removed.
+    icon = document.head.querySelector<HTMLLinkElement>('link[rel="icon"][href*=".svg"]');
+    originalHref = icon?.getAttribute("href") ?? null;
+    if (!icon) {
+      icon = document.createElement("link");
+      icon.rel = "icon";
+      icon.type = "image/svg+xml";
+      icon.sizes = "any";
+    }
     tick();
-    document.head.append(icon);
+    if (!icon.isConnected) document.head.append(icon);
     if (!motion.matches) timer = window.setInterval(tick, 1000);
   }
+  const resume = () => { if (!document.hidden) restore(); };
+  window.addEventListener("pageshow", resume);
+  window.addEventListener("focus", resume);
+  window.addEventListener("pagehide", restore);
   document.addEventListener("visibilitychange", update);
   motion.addEventListener("change", update);
   update();
   return () => {
     restore();
+    window.removeEventListener("pageshow", resume);
+    window.removeEventListener("focus", resume);
+    window.removeEventListener("pagehide", restore);
     document.removeEventListener("visibilitychange", update);
     motion.removeEventListener("change", update);
   };

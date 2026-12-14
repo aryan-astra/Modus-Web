@@ -96,7 +96,6 @@ export function TourStage({ children }: { children: ReactNode }) {
     <Tour.Provider value={tour}>
       {children}
       <div ref={surface} className="flight" aria-hidden="true">
-        <canvas />
         <div className="wing">
           <i />
           <svg viewBox="0 0 40 42" width="38" height="40" fill="none">

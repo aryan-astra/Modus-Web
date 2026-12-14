@@ -255,51 +255,6 @@ html[data-quiet] {
 .modus h2 em {
   font-size: 1.09em;
 }
-.chapter h2 {
-  margin-bottom: 48px;
-}
-.feature {
-  border-top: 1px solid #ffffff27;
-  color: #a9adb8;
-}
-.feature[data-on="true"],
-.feature:hover {
-  color: white;
-}
-.feature button {
-  font-size: clamp(19px, 1.78vw, 34px);
-  font-weight: 490;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px 0;
-  letter-spacing: -0.04em;
-  width: 100%;
-}
-.feature button svg {
-  width: 20px;
-}
-.feature > div {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.78s cubic-bezier(0.22, 0.65, 0.23, 1);
-}
-.feature p {
-  min-height: 0;
-  overflow: hidden;
-  color: #b4bbca;
-  font-size: clamp(16px, 1.24vw, 23px);
-  line-height: 1.55;
-  max-width: 34em;
-}
-.feature p:after {
-  content: "";
-  display: block;
-  height: 26px;
-}
-.feature[data-on="true"] > div {
-  grid-template-rows: 1fr;
-}
 .theatre {
   perspective: 1200px;
   position: relative;
@@ -347,11 +302,7 @@ html[data-quiet] {
   display: block;
   margin-bottom: 17px;
 }
-.desk aside :is(span, label, small, button),
-.bar button,
-.turns small,
-.bulk :is(span, button, a),
-.meter b {
+.desk aside :is(span, label, small, button), .bar button, .turns small, .bulk :is(span, button, a) {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -448,7 +399,6 @@ html[data-quiet] {
     transform: translateY(15px);
   }
 }
-.meter,
 .bulk {
   position: absolute;
   border-radius: 19px;
@@ -456,69 +406,6 @@ html[data-quiet] {
   border: 1px solid #ffffff30;
   box-shadow: 0 12px 46px #0009;
   backdrop-filter: blur(24px);
-}
-.meter {
-  top: 56px;
-  right: 14px;
-  width: min(289px, calc(100% - 28px));
-  padding: 19px;
-  font-size: 13px;
-  animation: float-in 0.85s both;
-}
-.meter b {
-  font-size: 15px;
-  margin-bottom: 13px;
-}
-.meter div,
-.meter button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 39px;
-  color: #d8d9e1;
-  width: 100%;
-}
-.meter strong {
-  margin-left: auto;
-  color: white;
-}
-.meter i {
-  width: 18px;
-  height: 18px;
-  background: conic-gradient(#80aeff 32%, #ffffff29 0);
-  border-radius: 50%;
-  mask: radial-gradient(circle, transparent 43%, black 48%);
-}
-.meter small {
-  color: #b1b4bf;
-}
-.meter button {
-  border-top: 1px solid #fff2;
-  padding-top: 12px;
-}
-.meter button span {
-  margin-left: auto;
-  width: 34px;
-  height: 20px;
-  border-radius: 20px;
-  background: #ffffff47;
-  padding: 3px;
-  transition: background 0.3s;
-}
-.meter button span:before {
-  content: "";
-  display: block;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: white;
-  transition: transform 0.3s;
-}
-.meter button[aria-checked="true"] span {
-  background: #3d73ff;
-}
-.meter button[aria-checked="true"] span:before {
-  transform: translateX(14px);
 }
 .bulk {
   left: 50%;
@@ -565,12 +452,6 @@ html[data-quiet] {
     padding-top: 66px;
     padding-bottom: 72px;
   }
-  .chapter h2 {
-    margin-bottom: 32px;
-  }
-  .feature button {
-    padding: 13px 0;
-  }
   .theatre {
     margin-top: 32px;
   }
@@ -595,9 +476,6 @@ html[data-quiet] {
     padding: 10px;
     gap: 10px;
     font-size: 12px;
-  }
-  .meter {
-    top: 55px;
   }
   .bar button {
     gap: 5px;
@@ -1056,12 +934,6 @@ html[data-quiet] {
   .popup {
     padding: 13px;
     font-size: 13px;
-  }
-}
-
-@media (scripting: none) {
-  .feature > div {
-    grid-template-rows: 1fr;
   }
 }
 .identity {

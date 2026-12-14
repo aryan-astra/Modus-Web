@@ -78,7 +78,7 @@ export default function PrivacyPage() {
       <main className="pt-32 pb-24">
         <div className="mx-auto max-w-[760px] px-6">
           <a
-            href="/OG"
+            href="/og"
             className="text-sm text-[#A1A1AA] hover:text-white transition-colors duration-200 mb-12 inline-block"
           >
             &larr; Back to Home

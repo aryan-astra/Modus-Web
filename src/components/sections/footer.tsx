@@ -10,13 +10,13 @@ export default function Footer() {
           </span>
           <nav className="flex gap-8" aria-label="Footer navigation">
             <Link
-              href="/OG/privacy"
+              href="/og/privacy"
               className="text-sm text-[#A1A1AA] hover:text-white transition-colors duration-200"
             >
               Privacy Policy
             </Link>
             <Link
-              href="/OG/docs"
+              href="/og/docs"
               className="text-sm text-[#A1A1AA] hover:text-white transition-colors duration-200"
             >
               Docs

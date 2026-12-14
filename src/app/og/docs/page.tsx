@@ -219,7 +219,7 @@ export default function DocsPage() {
           {/* Page title */}
           <FadeIn>
             <a
-              href="/OG"
+              href="/og"
               className="text-sm text-[#A1A1AA] hover:text-white transition-colors duration-200 mb-12 inline-block"
             >
               &larr; Back to Home

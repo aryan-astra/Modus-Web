@@ -70,7 +70,7 @@ export default function Privacy() {
               size="lg"
               className="bg-white text-black hover:bg-white/90 rounded-none h-12 px-8 text-[15px] font-semibold cursor-pointer"
             >
-              <Link href="/OG/privacy">Read Full Privacy Policy</Link>
+              <Link href="/og/privacy">Read Full Privacy Policy</Link>
             </Button>
           </motion.div>
         </div>

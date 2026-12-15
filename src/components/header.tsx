@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Menu, X, Github } from "lucide-react";
+import { Menu, X, Github, Star } from "lucide-react";
 import { watchTab } from "./bloom-mark";
 import { Brand, repo, download } from "./brand";
 
@@ -12,27 +12,31 @@ const links = [
 ];
 
 // Both the directory and masthead show the same tag.
-let pending: Promise<string | null> | undefined;
-function readTag() {
+type Stats = { tag: string | null; stars: number | null };
+let pending: Promise<Stats | null> | undefined;
+function readStats() {
   return (pending ??= fetch("/api/release")
     .then(async (response) => {
       if (!response.ok) return null;
-      return (await response.json()).tag as string | null;
+      return (await response.json()) as Stats;
     })
     .finally(() => {
       pending = undefined;
     }));
 }
 
-export function Release() {
-  const [tag, setTag] = useState("");
+function useStats() {
+  const [stats, setStats] = useState<Stats>({ tag: null, stars: null });
   useEffect(() => {
     let active = true;
     async function check() {
       if (document.hidden) return;
       try {
-        const latest = await readTag();
-        if (active && latest) setTag(latest);
+        const latest = await readStats();
+        if (active && latest) setStats(previous => ({
+          tag: latest.tag ?? previous.tag,
+          stars: latest.stars ?? previous.stars,
+        }));
       } catch {
         // Leave the release link available when offline.
       }
@@ -46,11 +50,19 @@ export function Release() {
       document.removeEventListener("visibilitychange", check);
     };
   }, []);
+  return stats;
+}
+
+export function Release() {
+  return <ReleaseLink tag={useStats().tag} />;
+}
+
+function ReleaseLink({ tag }: Pick<Stats, "tag">) {
   return (
     <a
       className="release-tag"
       href={download}
-      aria-label={"Latest Modus release " + tag}
+      aria-label={("Latest Modus release " + (tag ?? "")).trim()}
     >
       {tag || "Releases"}
     </a>
@@ -70,6 +82,7 @@ export function UserCount({ downloads }: { downloads: number | null }) {
 
 export function Header({ downloads = null }: { downloads?: number | null }) {
   const [open, setOpen] = useState(false);
+  const { tag, stars } = useStats();
   useEffect(watchTab, []);
   useEffect(() => {
     const scroll = () =>
@@ -90,7 +103,7 @@ export function Header({ downloads = null }: { downloads?: number | null }) {
       <div className="identity">
         <Brand animate />
         <div className="release-info">
-          <Release />
+          <ReleaseLink tag={tag} />
           <UserCount downloads={downloads} />
         </div>
       </div>
@@ -106,9 +119,17 @@ export function Header({ downloads = null }: { downloads?: number | null }) {
         target="_blank"
         rel="noopener noreferrer"
         className="github"
+        aria-label={stars === null ? "Modus on GitHub" : `Star Modus on GitHub, ${stars} stars`}
       >
         <Github size={18} fill="currentColor" />
-        GitHub
+        <span className="github-name">GitHub</span>
+        {stars !== null && (
+          <span className="repo-stars">
+            <Star size={16} fill="currentColor" aria-hidden="true" />
+            {stars.toLocaleString("en-US")}
+            <span className="star-invite" aria-hidden="true">Star on GitHub</span>
+          </span>
+        )}
       </a>
       <button
         className="menu"

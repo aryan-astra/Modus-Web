@@ -116,6 +116,62 @@ body:has(.modus) {
 .github:hover {
   border-color: #99bfff;
 }
+.repo-stars {
+  display: inline-flex;
+  gap: 5px;
+  position: relative;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.repo-stars svg {
+  color: #ffcc56;
+  stroke: #e1a62d;
+}
+.star-invite {
+  position: absolute;
+  top: calc(100% + 19px);
+  right: -8px;
+  background: #f6f8ff;
+  color: #131721;
+  padding: 7px 12px;
+  font-size: 13px;
+  border-radius: 10px;
+  white-space: nowrap;
+  box-shadow: 0 5px 20px #0002;
+  pointer-events: none;
+  opacity: 0;
+}
+.github:is(:hover, :focus-visible) .star-invite {
+  animation: none;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-tour] .repo-stars svg {
+    animation: star-arrive 720ms 420ms both;
+  }
+  [data-tour] .star-invite {
+    animation: star-ask 2.8s 1s both;
+  }
+}
+@keyframes star-arrive {
+  from { transform: scale(0) rotate(-120deg); }
+  60% { transform: scale(1.35) rotate(12deg); }
+  to { transform: scale(1) rotate(0deg); }
+}
+@keyframes star-ask {
+  0%, 100% { opacity: 0; transform: translateY(-5px); }
+  14%, 85% { opacity: 1; transform: translateY(0); }
+}
+@media (min-width: 760px) and (max-width: 1030px), (max-width: 455px) {
+  .github:has(.repo-stars) .github-name {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  .github .repo-stars svg:first-child {
+    display: block;
+  }
+}
 .menu {
   display: none;
 }

@@ -277,7 +277,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
       uniform float visibility;
       varying vec2 frameUv;
 
-      // Stable per-cell values. Resizing the viewport doesn't reseed the sky.
+      // Keep each cell's timing stable as the viewport changes.
       vec3 seed(vec2 cell) {
         vec3 p = fract(cell.xyx * vec3(.1031, .1030, .0973));
         p += dot(p, p.yxz + 33.33);
@@ -288,23 +288,25 @@ export function buildTile(canvas: HTMLCanvasElement) {
         vec2 grid = (frameUv - 0.5) * frameRatio * cells;
         vec2 cell = floor(grid) + 0.5;
         vec3 random = seed(cell);
+        float activated = 0.0;
         float wave = 0.0;
-        if (energy > 0.0) {
+        if (expansion > 0.0) {
           float reach = length(frameRatio) * 0.5;
           float age = mix(0.10, reach + 0.36, expansion) - length(cell) / cells + 0.09 * random.z;
-          wave = energy * smoothstep(0., 0.075, age) * (1.0 - smoothstep(0.08, 0.36, age));
+          activated = smoothstep(0., 0.075, age);
+          wave = energy * activated * (1.0 - smoothstep(0.08, 0.36, age));
         }
 
-        // Keep every square aligned and visible. Only its brightness breathes.
+        // The front consumes the idle square. Only blue light trails behind it.
         float phase = seconds / (8.0 + 5.0 * random.x) + random.y;
-        float opacity = 0.205 + 0.045 * cos(6.2831853 * phase);
+        float opacity = 0.058 + 0.013 * cos(6.2831853 * phase);
         vec2 edge = abs(grid - cell);
         float halfSize = mix(1.1 / pitch, 0.43, wave);
         float aa = 0.48 / pitch;
         float shape = 1.0 - smoothstep(halfSize-aa, halfSize+aa, max(edge.x, edge.y));
         vec3 blue = mix(vec3(0.12,0.32,0.95), vec3(0.63,0.85,1.), random.z * wave);
-        vec3 ink = mix(vec3(1.), blue, smoothstep(0.,0.5,wave));
-        float alpha = mix(opacity, 0.21 + 0.54 * random.z, wave);
+        vec3 ink = mix(vec3(1.), blue, smoothstep(0.,0.5,activated));
+        float alpha = opacity * (1.0 - activated) + (0.21 + 0.54 * random.z) * wave;
         gl_FragColor = vec4(ink, shape * alpha * visibility);
       }
     `,
@@ -319,8 +321,8 @@ export function buildTile(canvas: HTMLCanvasElement) {
   const ray = new T.Vector3();
   let w = 0;
   let h = 0;
-  let pulseStart = -Infinity;
-  let armed = true;
+  // null until the plates lock. Keep the completed wave spent until they separate.
+  let pulseStart: number | null = null;
   let frame = 0;
   let timer = 0;
   function stopClock() {
@@ -332,7 +334,8 @@ export function buildTile(canvas: HTMLCanvasElement) {
     stopClock();
     if (document.hidden || !w) return;
     const now = performance.now();
-    const expansion = Math.min(1, (now - pulseStart) / 1640);
+    const expansion = pulseStart === null ? 0 : Math.min(1, (now - pulseStart) / 1640);
+    backdrop.visible = pulse.uniforms.visibility.value > 0 && expansion < 1;
     pulse.uniforms.seconds.value = now / 1000;
     pulse.uniforms.expansion.value = expansion;
     pulse.uniforms.energy.value =
@@ -342,8 +345,8 @@ export function buildTile(canvas: HTMLCanvasElement) {
     renderer.render(scene, camera);
     // Scroll drives its own frames. Only the lock wave needs full speed at rest.
     if (!backdrop.visible) return;
-    if (expansion < 1) frame = requestAnimationFrame(paint);
-    else timer = window.setTimeout(paint, 160);
+    if (pulseStart === null) timer = window.setTimeout(paint, 160);
+    else frame = requestAnimationFrame(paint);
   }
   document.addEventListener("visibilitychange", paint);
 
@@ -468,19 +471,17 @@ export function buildTile(canvas: HTMLCanvasElement) {
     core.rotation.x = 0.93 * lift;
     enamel.emissive.setScalar(1 - step(0.16, 0.34));
 
-    if (t < lockAt - 0.025) armed = true;
     pulse.uniforms.visibility.value = step(0.085, 0.22) * (1 - step(0.84, 0.93));
-    backdrop.visible = pulse.uniforms.visibility.value > 0;
-    if (t < lockAt || t >= 0.93) pulseStart = -Infinity;
-    if (armed && t >= lockAt) {
-      armed = false;
-      if (t < exitAt) pulseStart = performance.now();
+    if (t < lockAt - 0.025) pulseStart = null;
+    if (pulseStart === null && t >= lockAt) {
+      pulseStart = t < exitAt ? performance.now() : -Infinity;
     }
     paint();
   }
   return {
     draw,
     suspend() {
+      pulse.uniforms.visibility.value = 0;
       backdrop.visible = false;
       stopClock();
     },

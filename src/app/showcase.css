@@ -79,6 +79,36 @@
   width: 7.5em;
   flex: none;
 }
+.crt-bloom rect,
+.crt-sweep {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .directory:not([inert]) .crt-bloom rect {
+    animation: crt-bloom 3.8s ease-in-out infinite;
+  }
+  .directory:not([inert]) .crt-sweep {
+    animation: crt-sweep 5.6s linear infinite;
+  }
+  .directory:not([inert]) .tour-link svg {
+    animation: tour-cue 2.5s steps(4) infinite;
+  }
+}
+@keyframes crt-bloom {
+  0%, 50%, 100% { opacity: 0; }
+  16%, 23% { opacity: 1; }
+}
+@keyframes crt-sweep {
+  0%, 80%, 100% { opacity: 0; }
+  84%, 95% { opacity: 0.32; }
+  80% { transform: translateY(0); }
+  100% { transform: translateY(16px); }
+}
+@keyframes tour-cue {
+  0%, 40%, 100% { transform: translateY(-2px); }
+  18%, 58% { transform: translateY(3px); }
+  75% { transform: translateY(-2px); }
+}
 .directory a,
 .directory .release-tag {
   color: var(--link);
@@ -141,7 +171,13 @@
   font-size: 0.88em;
 }
 .index-bottom .tour-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-style: italic;
+}
+.tour-link svg {
+  flex: none;
 }
 .directory .stamps a {
   text-decoration: none;

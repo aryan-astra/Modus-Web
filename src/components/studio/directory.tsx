@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { cells } from "../bloom-mark";
 import { repo, download } from "../brand";
 import { Release, UserCount } from "../header";
@@ -67,39 +68,94 @@ const entries = [
   ["Installation", "/docs", "Set up the extension in your browser."],
   ["Source code", repo, "Browse the project on GitHub."],
 ];
-export function Directory({ downloads }: { downloads: number | null }) {
+type Props = { downloads: number | null };
+
+function DirectoryPage({ downloads, source }: Props & { source: boolean }) {
   return (
-    <div className="directory">
+    <div className="rendered" inert={source}>
+      <div className="index-head">
+        <Terminal />
+        <div>
+          <h1 id={source ? undefined : "title"}>Modus</h1>
+          <p>A browser extension for ChatGPT</p>
+        </div>
+      </div>
+      <hr />
+      <div className="index-strip">
+        <span>
+          Latest version: <Release />
+        </span>
+        <UserCount downloads={downloads} />
+        <span>
+          <a href={download}>Download</a> &nbsp;|&nbsp;{" "}
+          <a href="/privacy">Privacy</a>
+        </span>
+      </div>
+      <hr />
+      <h2>Contents</h2>
+      <ul>
+        {entries.map(([name, link, description]) => (
+          <li key={link}>
+            <a href={link}>
+              <b>{name}</b> <span>&mdash; {description}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function SourceLink({ href, name }: { href: string; name: string }) {
+  return (
+    <a className="source-link" href={href} aria-label={name}>
+      {"<a "}<i>href</i>=<q>{href}</q>{">"}<b>{name}</b>{"</a>"}
+    </a>
+  );
+}
+
+// A readable view of the directory markup, without framework hydration data.
+function Blueprint({ downloads }: Props) {
+  return (
+    <div className="blueprint">
+      <div>{"<!doctype html>"}</div>
+      <div>{'<html lang="en">'}</div>
+      <div>{"<body>"}</div>
+      <div className="indent source-title">
+        {"<h1 "}<i>id</i>=<q>title</q>{">"}<h1 id="title">Modus</h1>{"</h1>"}
+      </div>
+      <div className="indent">
+        {"<p>"}<b>A browser extension for ChatGPT</b>{"</p>"}
+      </div>
+      <div className="indent">
+        {"<span>"}<Release />{"</span>"}
+        {downloads !== null && <>{" <span>"}<UserCount downloads={downloads} />{"</span>"}</>}
+      </div>
+      <div className="indent"><SourceLink href={download} name="Download" /></div>
+      <div className="indent"><SourceLink href="/privacy" name="Privacy" /></div>
+      <div className="indent">{"<h2>"}<b>Contents</b>{"</h2>"}</div>
+      <div className="indent">{"<ul>"}</div>
+      {entries.map(([name, link]) => (
+        <div key={link} className="entry">
+          {"<li>"}<SourceLink href={link} name={name} />{"</li>"}
+        </div>
+      ))}
+      <div className="indent">{"</ul>"}</div>
+      <div>{"</body>"}</div>
+      <div>{"</html>"}</div>
+    </div>
+  );
+}
+
+export function Directory({ downloads }: Props) {
+  const [source, setSource] = useState(false);
+  return (
+    <div className="directory" data-source={source}>
       <div className="index-page">
-        <div className="index-head">
-          <Terminal />
-          <div>
-            <h1 id="title">Modus</h1>
-            <p>A browser extension for ChatGPT</p>
-          </div>
+        <div className="index-sheet">
+          <DirectoryPage downloads={downloads} source={source} />
+          {source && <Blueprint downloads={downloads} />}
         </div>
-        <hr />
-        <div className="index-strip">
-          <span>
-            Latest version: <Release />
-          </span>
-          <UserCount downloads={downloads} />
-          <span>
-            <a href={download}>Download</a> &nbsp;|&nbsp;{" "}
-            <a href="/privacy">Privacy</a>
-          </span>
-        </div>
-        <hr />
-        <h2>Contents</h2>
-        <ul>
-          {entries.map(([name, link, description]) => (
-            <li key={link}>
-              <a href={link}>
-                <b>{name}</b> <span>&mdash; {description}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
         <hr />
         <div className="index-bottom">
           <a className="tour-link" href="#features">
@@ -110,12 +166,15 @@ export function Directory({ downloads }: { downloads: number | null }) {
             <span>Scroll down for the tour</span>
           </a>
           <div className="stamps">
-            <a
-              href="https://developer.mozilla.org/en-US/docs/Web/HTML"
-              aria-label="Learn about HTML"
+            <button
+              type="button"
+              aria-label="HTML blueprint"
+              aria-pressed={source}
+              title={source ? "Return to the page" : "View HTML blueprint"}
+              onClick={() => setSource(!source)}
             >
               <b aria-hidden="true">&lt;/&gt;</b> HTML
-            </a>
+            </button>
             <a href={repo} aria-label="Modus open source repository">
               <b aria-hidden="true">★</b> OPEN
               <br />

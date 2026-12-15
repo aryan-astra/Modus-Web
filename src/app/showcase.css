@@ -59,6 +59,123 @@
 }
 .index-page {
   width: min(100%, 37em);
+  min-width: 0;
+  position: relative;
+}
+.index-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
+}
+.index-sheet > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.rendered[inert] {
+  visibility: hidden;
+}
+.directory[data-source="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#96ceff20 1px, transparent 1px) center / 96px 96px,
+    linear-gradient(90deg, #96ceff20 1px, transparent 1px) center / 96px 96px,
+    linear-gradient(#96ceff12 1px, transparent 1px) center / 24px 24px,
+    linear-gradient(90deg, #96ceff12 1px, transparent 1px) center / 24px 24px,
+    radial-gradient(ellipse at 43% 43%, #154d9b, #082b66 87%);
+}
+.directory[data-source="true"] hr {
+  border-color: #a3d2ff66;
+  border-bottom: none;
+}
+.directory[data-source="true"] .tour-link {
+  color: white;
+}
+.blueprint {
+  margin-bottom: 1em;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #a1e8ff;
+  font: 450 clamp(11px, 2cqw, 16px)/1.21 var(--font-geist-mono);
+  counter-reset: line;
+}
+.blueprint > div {
+  counter-increment: line;
+  margin-left: 3.2ch;
+  padding-left: 1.4ch;
+  border-left: 1px solid #c3ddff55;
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.blueprint > div::before {
+  content: counter(line, decimal-leading-zero);
+  position: absolute;
+  left: -3.2ch;
+  color: #a0c5ef;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.blueprint .indent {
+  padding-left: 3ch;
+}
+.blueprint .entry {
+  padding-left: 5ch;
+}
+.blueprint .source-title {
+  padding-block: 0.35em;
+}
+.source-title h1 {
+  display: inline;
+  color: white;
+  font: 600 2.55em/1 var(--font-geist-sans);
+  letter-spacing: -.065em;
+  margin-inline: .12em;
+}
+.blueprint i {
+  color: #ffe4a4;
+  font-style: normal;
+}
+.blueprint q {
+  quotes: '"' '"';
+  color: #c2fcde;
+}
+.blueprint b, .blueprint .user-count, .directory .blueprint .release-tag {
+  color: white;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.directory .blueprint .source-link {
+  color: inherit;
+  text-decoration: none;
+}
+.blueprint .source-link b {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.blueprint > div:has(a:hover, a:focus-visible) {
+  background: #c2e7ff26;
+  border-color: white;
+}
+@media (max-width: 620px) {
+  .blueprint .indent {
+    padding-left: 1ch;
+  }
+  .blueprint .entry {
+    padding-left: 2ch;
+  }
+  .blueprint .source-title h1 {
+    font-size: 2em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blueprint > div {
+    animation: plot-source .26s ease-out;
+  }
+  @keyframes plot-source {
+    from { opacity: 0; transform: translateY(3px); }
+  }
 }
 .index-head {
   display: flex;
@@ -179,13 +296,13 @@
 .tour-link svg {
   flex: none;
 }
-.directory .stamps a {
+.directory .stamps :is(a, button) {
   text-decoration: none;
 }
-.directory .stamps a:active {
+.directory .stamps :is(a, button):active {
   border-style: inset;
 }
-.directory .stamps a:hover {
+.directory .stamps :is(a, button):hover {
   outline: 1px dashed #0000ee;
   outline-offset: 2px;
 }
@@ -193,7 +310,7 @@
   display: flex;
   gap: 6px;
 }
-.directory .stamps a {
+.directory .stamps :is(a, button) {
   width: 88px;
   height: 31px;
   background: #d2d2d2;
@@ -210,13 +327,23 @@
   font-size: 16px;
   color: #0000cc;
 }
-.directory .stamps a + a {
+.directory .stamps button:is(:active, [aria-pressed="true"]) {
+  border-style: inset;
+  box-shadow: 0 0 0 1px #151528, inset 2px 2px 0 #54546955;
+  padding: 2px 0 0 2px;
+  background: #c0c6d3;
+}
+.directory .stamps button[aria-pressed="true"] {
+  outline: 1px dotted #293255;
+  outline-offset: -5px;
+}
+.directory .stamps button + a {
   font-size: 10px;
   color: white;
   background: #15153d;
   border-color: #74749c;
 }
-.directory .stamps a + a b {
+.directory .stamps button + a b {
   color: #ffe13a;
   font-size: 21px;
 }
@@ -250,7 +377,7 @@
     flex-wrap: wrap;
     row-gap: 14px;
   }
-  .directory .stamps a {
+  .directory .stamps :is(a, button) {
     width: 76px;
     gap: 3px;
   }

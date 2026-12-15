@@ -1,4 +1,5 @@
 import { releaseDownloads } from "../../../lib/release-downloads";
+import { publicStores } from "../../../lib/stores";
 
 const repo = "https://api.github.com/repos/aryan-astra/Modus";
 
@@ -13,11 +14,11 @@ async function github(path: string) {
 }
 
 export async function GET() {
-  // Preserve either metric if the other endpoint is unavailable.
-  const [release, repository, downloads] = await Promise.all([
+  const [release, repository, downloads, stores] = await Promise.all([
     github("/releases/latest").catch(() => null),
     github("").catch(() => null),
     releaseDownloads().catch(() => null),
+    publicStores(),
   ]);
   const version = release?.tag_name;
   const tag =
@@ -30,9 +31,9 @@ export async function GET() {
   const count = repository?.stargazers_count;
   const stars = Number.isSafeInteger(count) && count >= 0 ? count : null;
   return Response.json(
-    { tag, stars, downloads },
+    { tag, stars, downloads, ...stores },
     {
-      status: tag || stars !== null || downloads !== null ? 200 : 503,
+      status: tag || stars !== null || downloads !== null || stores.edge || stores.firefox ? 200 : 503,
       headers: {
         "Cache-Control": tag && stars !== null
           ? "public, max-age=60, s-maxage=240"

@@ -16,7 +16,7 @@
   <a href="#license"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-606670?style=flat-square"></a>
 </p>
 
-<p><a href="https://github.com/aryan-astra/Modus"><strong>Modus extension</strong></a> · <a href="#run-locally">Run locally</a> · <a href="#explore-the-site">Explore the site</a> · <a href="#deployment">Deployment</a></p>
+<p><a href="https://meetmodus.pages.dev"><strong>Take the tour</strong></a> · <a href="https://github.com/aryan-astra/Modus">Modus extension</a> · <a href="#run-locally">Run locally</a> · <a href="#explore-the-site">Explore the site</a> · <a href="#deployment">Deployment</a></p>
 
 </div>
 
@@ -47,15 +47,19 @@ Open [localhost:3000](http://localhost:3000). To check a production build, run `
 
 The Next.js App Router serves the pages. The [studio](src/components/studio) projects the HTML directory onto the white center of a Three.js tile. GSAP links the camera and guided pointer to scrolling. The pointer only changes sample data. Visitors can also choose a demo directly. Browsers without WebGL show a vector logo, and the system’s reduced motion setting skips the long scroll sequences.
 
-The header reads [`/api/release`](src/app/api/release/route.ts) on load, when the tab becomes visible and every five minutes while visible. The route caches the latest stable release and GitHub star count for four minutes. If no version is available, the header still links to Releases.
+The header reads [`/api/release`](src/app/api/release/route.ts) on load, when the tab becomes visible and every five minutes while visible. The route reports the latest stable version, GitHub stars and ZIP downloads across releases. Repeat downloads count toward the total. The site cannot identify individual users. If no version is available, the header still links to Releases.
 
 The new product scenes use HTML, CSS, SVG and procedural graphics. The old popup image belongs to the archived guide. The homepage uses self-hosted fonts. Keep the sample settings and guide aligned with the extension before publishing.
 
 ## Deployment
 
-Set `SITE_URL` to the public origin, including `https://`, before building for a custom domain. The site uses it to create absolute links to the [First Boot preview](public/modus-social.png) for Open Graph and X. Without an override, the build uses Cloudflare Pages’ `CF_PAGES_URL`, Netlify’s `URL` on Netlify, or `http://localhost:3000` locally.
+Cloudflare Pages builds `main` from this repository with `npm run build:pages` and publishes `out` at [meetmodus.pages.dev](https://meetmodus.pages.dev). The [Pages Functions](functions/api) serve live release and supporter counts alongside the static pages. Local development uses the same handlers through Next.js.
 
-The existing Netlify project builds the website repository’s `main` branch with `npm run build` and publishes `.next`. Pushing to that branch can trigger a production deployment. The download links point to the [latest public release](https://github.com/aryan-astra/Modus/releases/latest).
+For a custom domain, set `SITE_URL` to its public origin before building. The site uses it to create absolute Open Graph and X links to the [First Boot preview](public/modus-social.png).
+
+## Support Modus
+
+[Sponsor on GitHub](https://github.com/sponsors/aryan-astra) · [🌸 Buy me a blossom](https://buymeacoffee.com/ryanlovescaffeine)
 
 ## License
 

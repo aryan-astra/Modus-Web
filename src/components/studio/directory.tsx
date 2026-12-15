@@ -1,3 +1,4 @@
+import { cells } from "../bloom-mark";
 import { repo, download } from "../brand";
 import { Release, UserCount } from "../header";
 
@@ -20,10 +21,30 @@ function Terminal() {
       />
       <path d="M13 9h29v22H13zM31 44h13v2H31zM36 33h5v1h-5z" />
       <path fill="#393c4a" d="M15 11h25v18H15z" />
-      <path fill="#13162a" d="M15 14h25v15H15z" />
+      <path fill="#090e23" d="M15 12h25v17H15z" />
       <path
         fill="#fafaff"
         d="M20 13h6v4h-2v6h2v4h-6zM35 13h-6v4h2v6h-2v4h6zM27 17h1v6h-1z"
+      />
+      <g className="crt-bloom" fill="#448bff">
+        {cells.map(({ x, y, order }) => (
+          <rect
+            key={x + y * 8}
+            x={19.5 + x * 2}
+            y={13 + y * 1.75}
+            width="1.85"
+            height="1.6"
+            style={{ animationDelay: `${order * 0.12}s` }}
+          />
+        ))}
+      </g>
+      <path className="crt-sweep" d="M15 12h25v1H15z" fill="#a1d7ff" />
+      <path
+        d="M15 13h25m-25 2h25m-25 2h25m-25 2h25m-25 2h25m-25 2h25m-25 2h25m-25 2h25"
+        stroke="#071331"
+        strokeWidth=".5"
+        strokeOpacity=".34"
+        shapeRendering="geometricPrecision"
       />
       <path fill="#21ad44" d="M12 44h3v2h-3z" />
       <path d="M5 51h42v2h3v5H1v-5h4zM55 43h7v2h2v6h3v2h2v5H57v-5h2v-2h3v-6h-7z" />
@@ -82,7 +103,11 @@ export function Directory({ downloads }: { downloads: number | null }) {
         <hr />
         <div className="index-bottom">
           <a className="tour-link" href="#features">
-            Scroll down for the tour
+            <svg width="16" height="20" viewBox="0 0 8 10" fill="currentColor"
+              shapeRendering="crispEdges" aria-hidden="true">
+              <path d="M3 0h2v6h1V5h1V4h1v3H7v1H6v1H5v1H3V9H2V8H1V7H0V4h1v1h1v1h1z" />
+            </svg>
+            <span>Scroll down for the tour</span>
           </a>
           <div className="stamps">
             <a

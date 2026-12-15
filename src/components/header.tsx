@@ -13,7 +13,7 @@ const links = [
 ];
 
 // Both the directory and masthead show the same tag.
-type Stats = { tag: string | null; stars: number | null };
+type Stats = { tag: string | null; stars: number | null; downloads: number | null };
 let pending: Promise<Stats | null> | undefined;
 function readStats() {
   return (pending ??= fetch("/api/release")
@@ -27,7 +27,7 @@ function readStats() {
 }
 
 function useStats() {
-  const [stats, setStats] = useState<Stats>({ tag: null, stars: null });
+  const [stats, setStats] = useState<Stats>({ tag: null, stars: null, downloads: null });
   useEffect(() => {
     let active = true;
     async function check() {
@@ -37,6 +37,7 @@ function useStats() {
         if (active && latest) setStats(previous => ({
           tag: latest.tag ?? previous.tag,
           stars: latest.stars ?? previous.stars,
+          downloads: latest.downloads ?? previous.downloads,
         }));
       } catch {
         // Leave the release link available when offline.
@@ -70,7 +71,8 @@ function ReleaseLink({ tag }: Pick<Stats, "tag">) {
   );
 }
 
-export function UserCount({ downloads }: { downloads: number | null }) {
+export function UserCount({ downloads: initial }: { downloads: number | null }) {
+  const downloads = useStats().downloads ?? initial;
   if (downloads === null) return null;
   const explanation = "GitHub ZIP downloads across releases, including repeat downloads. Unique users are unknown.";
   return (

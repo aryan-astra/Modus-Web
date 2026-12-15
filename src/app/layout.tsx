@@ -8,7 +8,7 @@ import "./modus.css";
 
 const siteUrl =
   process.env.SITE_URL ||
-  process.env.CF_PAGES_URL ||
+  (process.env.CF_PAGES && "https://meetmodus.pages.dev") ||
   (process.env.NETLIFY && process.env.URL) ||
   "http://localhost:3000";
 

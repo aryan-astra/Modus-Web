@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { cells } from "../bloom-mark";
 import { repo, download } from "../brand";
+import { CoffeeLink } from "../coffee-link";
 import { Release, UserCount } from "../header";
 
 // One extra scanline above the screen makes the downward roll seamless.
@@ -197,6 +198,7 @@ export function Directory({ downloads }: Props) {
               <br />
               SOURCE
             </a>
+            <CoffeeLink retro />
           </div>
         </div>
       </div>

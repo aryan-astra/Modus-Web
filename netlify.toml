@@ -1,0 +1,13 @@
+# The old Netlify address only forwards links. Cloudflare Pages builds the site.
+[build]
+  command = "mkdir -p redirect && touch redirect/index.html"
+  publish = "redirect"
+
+[build.environment]
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
+
+[[redirects]]
+  from = "/*"
+  to = "https://meetmodus.pages.dev/:splat"
+  status = 301
+  force = true

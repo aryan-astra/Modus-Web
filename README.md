@@ -55,7 +55,7 @@ The new product scenes use HTML, CSS, SVG and procedural graphics. The old popup
 
 Cloudflare Pages builds `main` from this repository with `npm run build:pages` and publishes `out` at [meetmodus.pages.dev](https://meetmodus.pages.dev). The [Pages Functions](functions/api) serve live release and supporter counts alongside the static pages. Local development uses the same handlers through Next.js.
 
-For a custom domain, set `SITE_URL` to its public origin before building. The site uses it to create absolute Open Graph and X links to the [First Boot preview](public/modus-social.png).
+The old `themodus.netlify.app` address [redirects](netlify.toml) to the same path on Cloudflare. For a custom domain, set `SITE_URL` to its public origin before building. The site uses it to create absolute Open Graph and X links to the [First Boot preview](public/modus-social.png).
 
 ## Support Modus
 

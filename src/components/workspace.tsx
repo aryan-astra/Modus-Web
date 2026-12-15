@@ -24,6 +24,7 @@ import {
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { TourPointer } from "./tour-pointer";
+import { StoreBanner } from "./header";
 import { useSequence } from "./use-sequence";
 import { WorkspaceActivity } from "./workspace-activity";
 import { WorkspaceStory, workspaceSteps } from "./workspace-story";
@@ -196,6 +197,7 @@ export function Workspace() {
 
   return (
     <div ref={rail} className="journey work-rail" id="features">
+      <StoreBanner />
       <section
         className="workspace"
         ref={ref}

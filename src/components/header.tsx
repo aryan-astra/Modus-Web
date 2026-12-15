@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Menu, X, Github, Star } from "lucide-react";
+import { Menu, X, Github, Star, ArrowUpRight } from "lucide-react";
+import { reach, storeLinks, type Listings } from "../lib/stores";
 import { watchTab } from "./bloom-mark";
 import { Brand, repo, download } from "./brand";
 import { CoffeeLink } from "./coffee-link";
@@ -13,7 +14,7 @@ const links = [
 ];
 
 // Both the directory and masthead show the same tag.
-type Stats = { tag: string | null; stars: number | null; downloads: number | null };
+type Stats = Listings & { tag: string | null; stars: number | null; downloads: number | null };
 let pending: Promise<Stats | null> | undefined;
 function readStats() {
   return (pending ??= fetch("/api/release")
@@ -27,7 +28,9 @@ function readStats() {
 }
 
 function useStats() {
-  const [stats, setStats] = useState<Stats>({ tag: null, stars: null, downloads: null });
+  const [stats, setStats] = useState<Stats>({
+    tag: null, stars: null, downloads: null, firefox: null, edge: null,
+  });
   useEffect(() => {
     let active = true;
     async function check() {
@@ -38,6 +41,8 @@ function useStats() {
           tag: latest.tag ?? previous.tag,
           stars: latest.stars ?? previous.stars,
           downloads: latest.downloads ?? previous.downloads,
+          firefox: latest.firefox === undefined ? previous.firefox : latest.firefox,
+          edge: latest.edge === undefined ? previous.edge : latest.edge,
         }));
       } catch {
         // Leave the release link available when offline.
@@ -72,14 +77,34 @@ function ReleaseLink({ tag }: Pick<Stats, "tag">) {
 }
 
 export function UserCount({ downloads: initial }: { downloads: number | null }) {
-  const downloads = useStats().downloads ?? initial;
-  if (downloads === null) return null;
-  const explanation = "GitHub ZIP downloads across releases, including repeat downloads. Unique users are unknown.";
+  const stats = useStats();
+  const metric = reach(stats.downloads ?? initial, stats);
+  if (!metric) return null;
   return (
-    <span className="user-count" title={explanation}>
-      {downloads.toLocaleString("en-US")} {downloads === 1 ? "user" : "users"}
-      <span className="sr-only">. {explanation}</span>
+    <span className="user-count" title={metric.explanation}>
+      {metric.total.toLocaleString("en-US")} {metric.label}
+      <span className="sr-only">. {metric.explanation}</span>
     </span>
+  );
+}
+
+export function StoreBanner() {
+  const { firefox, edge } = useStats();
+  if (!firefox && !edge) return null;
+  return (
+    <aside className="store-banner" aria-label="Install Modus from your browser’s store">
+      <strong>Get Modus</strong>
+      {firefox && (
+        <a href={storeLinks.firefox} aria-label="Get Modus on Firefox Add-ons">
+          Firefox <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      )}
+      {edge && (
+        <a href={storeLinks.edge} aria-label="Get Modus on Microsoft Edge Add-ons">
+          Microsoft Edge <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      )}
+    </aside>
   );
 }
 

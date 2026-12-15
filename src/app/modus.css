@@ -116,37 +116,70 @@ body:has(.modus) {
 }
 .mast .coffee-link {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  height: 44px;
   margin-left: 10px;
-  padding: 11px 18px;
-  border-radius: 99px;
-  background: #ffdd54;
-  color: #171309;
-  font-weight: 650;
+  border-radius: 14px;
+  background: #ffe0ec;
+  color: #44132a;
+  box-shadow: inset 0 1px #fff9;
   white-space: nowrap;
 }
+.blossom {
+  padding-inline: 13px 7px;
+  font-size: 20px;
+  line-height: 1;
+}
+.blossom-label {
+  padding-right: 14px;
+  font: 400 25px/1 "Cookie", cursive;
+  letter-spacing: normal;
+}
+.blossom-count {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  height: 100%;
+  min-width: 38px;
+  padding-inline: 6px;
+  border-radius: 0 14px 14px 0;
+  background: #ba165f1a;
+  color: #8c2049;
+  font: 650 12px/1 var(--font-geist-sans);
+}
 .mast .coffee-link:is(:hover, :focus-visible) {
-  background: #ffea8b;
+  background: #fff0f6;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .mast .coffee-link svg {
-    transition: transform 220ms ease-out;
+  .mast .coffee-link, .blossom, .blossom-count svg {
+    transition: background-color 220ms ease, transform 280ms ease;
   }
-  .mast .coffee-link:is(:hover, :focus-visible) svg {
-    transform: translateY(-1px) rotate(-12deg);
+  .coffee-link:is(:hover, :focus-visible) .blossom {
+    transform: rotate(-18deg) scale(1.12);
+  }
+  .coffee-link:is(:hover, :focus-visible) .blossom-count svg {
+    transform: scale(1.2);
   }
 }
-@media (max-width: 1130px) {
+@media (min-width: 760px) and (max-width: 899px), (max-width: 719px) {
   .mast .coffee-link {
-    width: 40px;
     height: 40px;
-    padding: 0;
-    flex: none;
   }
-  .mast .coffee-link span {
-    display: none;
+  .blossom {
+    padding-inline: 10px;
+  }
+  .blossom-count {
+    min-width: 30px;
+  }
+  .blossom-label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    padding: 0;
   }
 }
 .repo-stars {
@@ -195,14 +228,9 @@ body:has(.modus) {
   0%, 100% { opacity: 0; transform: translateY(-5px); }
   14%, 85% { opacity: 1; transform: translateY(0); }
 }
-@media (min-width: 760px) and (max-width: 1030px), (max-width: 455px) {
+@media (min-width: 760px) and (max-width: 1200px), (max-width: 540px) {
   .github:has(.repo-stars) .github-name {
     display: none;
-  }
-}
-@media (max-width: 355px) {
-  .github .repo-stars svg:first-child {
-    display: block;
   }
 }
 .menu {
@@ -297,6 +325,8 @@ html[data-quiet] {
   }
   .github {
     margin-left: auto;
+    min-height: 40px;
+    min-width: 40px;
     gap: 6px;
     font-size: 13px;
     padding: 8px 12px;
@@ -1059,12 +1089,15 @@ html[data-quiet] {
     font-size: 12px;
   }
 }
-@media (min-width: 760px) and (max-width: 850px) {
+@media (min-width: 760px) and (max-width: 1100px) {
+  .mast {
+    padding-inline: 3vw;
+  }
   .mast nav {
-    gap: 14px;
+    gap: clamp(14px, 1.8vw, 20px);
   }
 }
-@media (max-width: 400px) {
+@media (max-width: 455px) {
   .mast {
     padding-inline: 12px;
   }
@@ -1074,7 +1107,22 @@ html[data-quiet] {
   .mast .github {
     padding-inline: 8px;
   }
-  .mast .github-name, .mast .github:has(.repo-stars) > svg {
+  .mast .github-name {
+    display: none;
+  }
+}
+@media (max-width: 409px) {
+  .mast .github {
+    width: 40px;
+    height: 40px;
+    flex: none;
+  }
+  .mast .repo-stars {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .mast .identity .release-info {
     display: none;
   }
 }

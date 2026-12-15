@@ -10,7 +10,7 @@ export async function releaseDownloads() {
   for (let page = 1; ; page++) {
     const response = await fetch(
       `https://api.github.com/repos/aryan-astra/Modus/releases?per_page=100&page=${page}`,
-      { next: { revalidate: 86400 }, signal },
+      { headers: { "User-Agent": "Modus-Web" }, next: { revalidate: 86400 }, signal },
     );
     if (!response.ok) throw new Error(`GitHub releases: ${response.status}`);
     const releases: Release[] = await response.json();

@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { cells } from "../bloom-mark";
 import { repo, download } from "../brand";
 import { Release, UserCount } from "../header";
 
-// Each unit is a whole pixel on the original 64-column drawing.
+// One extra scanline above the screen makes the downward roll seamless.
+const raster = Array.from({ length: 16 }, (_, i) => `M15 ${11 + i * 1.25}h25`).join("");
+
 function Terminal() {
+  const id = useId();
   return (
     <svg
       className="terminal"
@@ -22,7 +25,23 @@ function Terminal() {
       />
       <path d="M13 9h29v22H13zM31 44h13v2H31zM36 33h5v1h-5z" />
       <path fill="#393c4a" d="M15 11h25v18H15z" />
-      <path fill="#090e23" d="M15 12h25v17H15z" />
+      <defs>
+        <radialGradient id={`${id}-glass`} r="67%">
+          <stop stopColor="#215f93" />
+          <stop offset=".72" stopColor="#10346b" />
+          <stop offset="1" stopColor="#060e21" />
+        </radialGradient>
+        <linearGradient id={`${id}-beam`} x2="0" y2="1">
+          <stop stopColor="#71cbff" stopOpacity="0" />
+          <stop offset=".74" stopColor="#71cbff" stopOpacity=".34" />
+          <stop offset=".82" stopColor="#d3faff" stopOpacity=".65" />
+          <stop offset="1" stopColor="#71cbff" stopOpacity="0" />
+        </linearGradient>
+        <clipPath id={`${id}-screen`}>
+          <rect x="15" y="12" width="25" height="17" rx="2" />
+        </clipPath>
+      </defs>
+      <rect x="15" y="12" width="25" height="17" rx="2" fill={`url(#${id}-glass)`} />
       <path
         fill="#fafaff"
         d="M20 13h6v4h-2v6h2v4h-6zM35 13h-6v4h2v6h-2v4h6zM27 17h1v6h-1z"
@@ -39,14 +58,12 @@ function Terminal() {
           />
         ))}
       </g>
-      <path className="crt-sweep" d="M15 12h25v1H15z" fill="#a1d7ff" />
-      <path
-        d="M15 13h25m-25 2h25m-25 2h25m-25 2h25m-25 2h25m-25 2h25m-25 2h25m-25 2h25"
-        stroke="#071331"
-        strokeWidth=".5"
-        strokeOpacity=".34"
-        shapeRendering="geometricPrecision"
-      />
+      <g clipPath={`url(#${id}-screen)`} shapeRendering="geometricPrecision">
+        <path className="crt-raster" d={raster} stroke="#02091c" strokeWidth=".55" opacity=".51" />
+        <path className="crt-static" stroke="#a2ecff" strokeWidth=".32" opacity=".38"
+          d="M15 13h8m9 0h4M22 15h17M15 19h4m1 0h8M33 20h7M16 23h5m4 0h12M28 27h11" />
+        <rect className="crt-sweep" x="15" y="6" width="25" height="6" fill={`url(#${id}-beam)`} />
+      </g>
       <path fill="#21ad44" d="M12 44h3v2h-3z" />
       <path d="M5 51h42v2h3v5H1v-5h4zM55 43h7v2h2v6h3v2h2v5H57v-5h2v-2h3v-6h-7z" />
       <path fill="#c5c4b9" d="M6 52h40v2h2v2H3v-2h3zM60 53h6v2h1v2h-8v-2h1z" />

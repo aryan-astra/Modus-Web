@@ -1,5 +1,5 @@
 import { repo, download } from "../brand";
-import { Release } from "../header";
+import { Release, UserCount } from "../header";
 
 // Each unit is a whole pixel on the original 64-column drawing.
 function Terminal() {
@@ -46,7 +46,7 @@ const entries = [
   ["Installation", "/docs", "Set up the extension in your browser."],
   ["Source code", repo, "Browse the project on GitHub."],
 ];
-export function Directory() {
+export function Directory({ downloads }: { downloads: number | null }) {
   return (
     <div className="directory">
       <div className="index-page">
@@ -62,6 +62,7 @@ export function Directory() {
           <span>
             Latest version: <Release />
           </span>
+          <UserCount downloads={downloads} />
           <span>
             <a href={download}>Download</a> &nbsp;|&nbsp;{" "}
             <a href="/privacy">Privacy</a>

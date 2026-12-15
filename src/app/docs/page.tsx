@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Header } from "@/components/header";
+import { Header, StoreBanner } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { download, repo } from "@/components/brand";
 import { Settings } from "@/components/settings";
@@ -31,11 +31,13 @@ export default function Guide() {
           <article>
             <section id="install">
               <h2>Installation</h2>
+              <StoreBanner />
               <p>
                 This guide covers <strong>Modus 4.0.0</strong>. Check the version
                 beside the Modus name in your toolbar popup. Earlier releases
                 have different menus and export options.
               </p>
+              <p>For a manual installation on Chrome or Edge, follow these steps.</p>
               <ol>
                 <li>
                   Open the <a href={download}>latest GitHub release</a>. Under

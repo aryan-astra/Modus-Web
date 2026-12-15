@@ -39,7 +39,8 @@ const policy = [
   [
     "site",
     "This website",
-    "The tour uses fictional conversations and example metrics. It does not read your ChatGPT account. The site hosts its fonts and artwork locally, uses no analytics scripts and checks its own release endpoint for the latest GitHub version. Cloudflare Pages serves the website. Netlify handles redirects from the old address. The site’s servers request public release and star counts from GitHub and supporter totals from Buy Me a Coffee. External sites have their own privacy policies.",
+    "The tour uses fictional conversations and example metrics. It does not read your ChatGPT account. The site hosts its fonts and artwork locally and uses no analytics scripts. Cloudflare Pages serves the website. Netlify handles redirects from the old address.",
+    "The site’s servers check public listings and aggregate counts from GitHub, Firefox Add-ons, Microsoft Edge Add-ons and Buy Me a Coffee. Estimated reach adds GitHub ZIP downloads, Firefox average daily users and Edge active installs when available. Repeat downloads and people using multiple browsers can count more than once. We do not track individual installations. External sites have their own privacy policies.",
   ],
 ];
 

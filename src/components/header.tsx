@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Menu, X, Github, Star } from "lucide-react";
 import { watchTab } from "./bloom-mark";
 import { Brand, repo, download } from "./brand";
+import { CoffeeLink } from "./coffee-link";
 
 const links = [
   ["Features", "/#features"],
@@ -131,6 +132,7 @@ export function Header({ downloads = null }: { downloads?: number | null }) {
           </span>
         )}
       </a>
+      <CoffeeLink />
       <button
         className="menu"
         aria-controls="pages"

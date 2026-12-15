@@ -68,10 +68,8 @@ body:has(.modus) {
     background 0.35s;
 }
 .mast nav {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
   display: flex;
+  margin-inline: auto;
   gap: clamp(22px, 3vw, 56px);
 }
 .mast nav a {
@@ -115,6 +113,41 @@ body:has(.modus) {
 }
 .github:hover {
   border-color: #99bfff;
+}
+.mast .coffee-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-left: 10px;
+  padding: 11px 18px;
+  border-radius: 99px;
+  background: #ffdd54;
+  color: #171309;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.mast .coffee-link:is(:hover, :focus-visible) {
+  background: #ffea8b;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mast .coffee-link svg {
+    transition: transform 220ms ease-out;
+  }
+  .mast .coffee-link:is(:hover, :focus-visible) svg {
+    transform: translateY(-1px) rotate(-12deg);
+  }
+}
+@media (max-width: 1130px) {
+  .mast .coffee-link {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    flex: none;
+  }
+  .mast .coffee-link span {
+    display: none;
+  }
 }
 .repo-stars {
   display: inline-flex;
@@ -254,6 +287,7 @@ html[data-quiet] {
   .mast[data-open="true"] nav {
     display: grid;
     position: absolute;
+    left: 0;
     top: 100%;
     width: 100%;
     background: #fafbff;
@@ -1027,15 +1061,20 @@ html[data-quiet] {
 }
 @media (min-width: 760px) and (max-width: 850px) {
   .mast nav {
-    left: 53%;
     gap: 14px;
   }
 }
-@media (max-width: 355px) {
+@media (max-width: 400px) {
   .mast {
-    padding-inline: 16px;
+    padding-inline: 12px;
   }
-  .mast .github svg:first-child {
+  .mast .coffee-link, .mast .menu {
+    margin-left: 7px;
+  }
+  .mast .github {
+    padding-inline: 8px;
+  }
+  .mast .github-name, .mast .github:has(.repo-stars) > svg {
     display: none;
   }
 }

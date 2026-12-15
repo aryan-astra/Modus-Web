@@ -255,6 +255,9 @@ export function buildTile(canvas: HTMLCanvasElement) {
       expansion: { value: 0 },
       cells: { value: 72 },
       energy: { value: 0 },
+      pitch: { value: 11 },
+      seconds: { value: 0 },
+      visibility: { value: 0 },
     },
     vertexShader: `
       varying vec2 frameUv;
@@ -269,21 +272,40 @@ export function buildTile(canvas: HTMLCanvasElement) {
       uniform float expansion;
       uniform float energy;
       uniform float cells;
+      uniform float pitch;
+      uniform float seconds;
+      uniform float visibility;
       varying vec2 frameUv;
 
+      // Stable per-cell values. Resizing the viewport doesn't reseed the sky.
+      vec3 seed(vec2 cell) {
+        vec3 p = fract(cell.xyx * vec3(.1031, .1030, .0973));
+        p += dot(p, p.yxz + 33.33);
+        return fract((p.xxy + p.yzz) * p.zyx);
+      }
+
       void main() {
-        // Quantize in screen space, then send one front out to the corners.
         vec2 grid = (frameUv - 0.5) * frameRatio * cells;
         vec2 cell = floor(grid) + 0.5;
-        float noise = fract(sin(dot(cell, vec2(13.173, 61.723))) * 9253.33);
-        float reach = length(frameRatio) * 0.5;
-        float distance = length(cell) / cells;
-        float age = mix(0.10, reach + 0.36, expansion) - distance + 0.09 * noise;
-        float wave = smoothstep(0., 0.06, age) * (1.0 - smoothstep(0.07, 0.36, age));
-        vec2 edge = abs(fract(grid)-0.5);
-        float tile = 1.0 - smoothstep(0.39, 0.47, max(edge.x,edge.y));
-        vec3 ink = mix(vec3(0.12,0.32,0.95), vec3(0.63,0.85,1.), noise * wave);
-        gl_FragColor = vec4(ink, tile * wave * energy * (0.21 + 0.54 * noise));
+        vec3 random = seed(cell);
+        float wave = 0.0;
+        if (energy > 0.0) {
+          float reach = length(frameRatio) * 0.5;
+          float age = mix(0.10, reach + 0.36, expansion) - length(cell) / cells + 0.09 * random.z;
+          wave = energy * smoothstep(0., 0.075, age) * (1.0 - smoothstep(0.08, 0.36, age));
+        }
+
+        // Keep every square aligned and visible. Only its brightness breathes.
+        float phase = seconds / (8.0 + 5.0 * random.x) + random.y;
+        float opacity = 0.205 + 0.045 * cos(6.2831853 * phase);
+        vec2 edge = abs(grid - cell);
+        float halfSize = mix(1.1 / pitch, 0.43, wave);
+        float aa = 0.48 / pitch;
+        float shape = 1.0 - smoothstep(halfSize-aa, halfSize+aa, max(edge.x, edge.y));
+        vec3 blue = mix(vec3(0.12,0.32,0.95), vec3(0.63,0.85,1.), random.z * wave);
+        vec3 ink = mix(vec3(1.), blue, smoothstep(0.,0.5,wave));
+        float alpha = mix(opacity, 0.21 + 0.54 * random.z, wave);
+        gl_FragColor = vec4(ink, shape * alpha * visibility);
       }
     `,
   });
@@ -297,29 +319,33 @@ export function buildTile(canvas: HTMLCanvasElement) {
   const ray = new T.Vector3();
   let w = 0;
   let h = 0;
-  // The final click starts a single clock-driven pulse. Keep rendering only
-  // until the front has passed the corners, even if the wheel stops mid-wave.
-  let pulseStart = 0,
-    pulseFrame = 0,
-    armed = true;
-  function renderPulse() {
-    pulseFrame = 0;
-    const expansion = Math.min(1, (performance.now() - pulseStart) / 1640);
-    backdrop.visible = expansion < 1;
+  let pulseStart = -Infinity;
+  let armed = true;
+  let frame = 0;
+  let timer = 0;
+  function stopClock() {
+    window.clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    timer = frame = 0;
+  }
+  function paint() {
+    stopClock();
+    if (document.hidden || !w) return;
+    const now = performance.now();
+    const expansion = Math.min(1, (now - pulseStart) / 1640);
+    pulse.uniforms.seconds.value = now / 1000;
     pulse.uniforms.expansion.value = expansion;
     pulse.uniforms.energy.value =
       T.MathUtils.smoothstep(expansion, 0, 0.1) *
       (1 - T.MathUtils.smoothstep(expansion, 0.87, 1));
     circuits[5].metal.emissiveIntensity = 0.2 + 0.42 * pulse.uniforms.energy.value;
     renderer.render(scene, camera);
-    if (backdrop.visible) pulseFrame = requestAnimationFrame(renderPulse);
+    // Scroll drives its own frames. Only the lock wave needs full speed at rest.
+    if (!backdrop.visible) return;
+    if (expansion < 1) frame = requestAnimationFrame(paint);
+    else timer = window.setTimeout(paint, 160);
   }
-  function stopPulse() {
-    cancelAnimationFrame(pulseFrame);
-    pulseFrame = 0;
-    backdrop.visible = false;
-    circuits[5].metal.emissiveIntensity = 0.2;
-  }
+  document.addEventListener("visibilitychange", paint);
 
   function draw(p: Pose, width: number, height: number) {
     if (width !== w || height !== h) {
@@ -333,6 +359,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
       camera.updateProjectionMatrix();
       const span = Math.min(w, h);
       pulse.uniforms.cells.value = Math.min(86, Math.max(38, span / 11));
+      pulse.uniforms.pitch.value = span / pulse.uniforms.cells.value;
       pulse.uniforms.frameRatio.value.set(w / span, h / span);
     }
     const t = p.progress;
@@ -442,21 +469,24 @@ export function buildTile(canvas: HTMLCanvasElement) {
     enamel.emissive.setScalar(1 - step(0.16, 0.34));
 
     if (t < lockAt - 0.025) armed = true;
-    if (t < lockAt || t >= 0.85) stopPulse();
+    pulse.uniforms.visibility.value = step(0.085, 0.22) * (1 - step(0.84, 0.93));
+    backdrop.visible = pulse.uniforms.visibility.value > 0;
+    if (t < lockAt || t >= 0.93) pulseStart = -Infinity;
     if (armed && t >= lockAt) {
       armed = false;
-      if (t < exitAt) {
-        pulseStart = performance.now();
-        renderPulse();
-        return;
-      }
+      if (t < exitAt) pulseStart = performance.now();
     }
-    if (!pulseFrame) renderer.render(scene, camera);
+    paint();
   }
   return {
     draw,
+    suspend() {
+      backdrop.visible = false;
+      stopClock();
+    },
     dispose() {
-      stopPulse();
+      document.removeEventListener("visibilitychange", paint);
+      stopClock();
       for (const parent of layers) {
         (parent.children[0] as T.Mesh).geometry.dispose();
       }

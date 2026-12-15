@@ -50,18 +50,20 @@ export function runStudio(root: HTMLElement, still: boolean) {
       ? "0"
       : String(step(0.3, 0.52) * (1 - step(0.825, 0.902)));
     fallback.style.transform = "scale(" + (1 + 6 * dive) + ")";
-    // Only redraw when the scroll or pointer pose changes.
-    if (progress < 0.987)
-      tile?.draw(
-        {
-          progress,
-          centerWidth,
-          dive,
-          tilt: state.tilt * step(0.28, 0.49) * (1 - step(0.63, 0.705)),
-        },
-        width,
-        height,
-      );
+    if (progress >= 0.987) {
+      tile?.suspend();
+      return;
+    }
+    tile?.draw(
+      {
+        progress,
+        centerWidth,
+        dive,
+        tilt: state.tilt * step(0.28, 0.49) * (1 - step(0.63, 0.705)),
+      },
+      width,
+      height,
+    );
   }
   let lastEntry = -1;
   const resize = () => {

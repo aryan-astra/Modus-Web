@@ -76,8 +76,8 @@ function InkPointer() {
   return (
     <svg
       viewBox="0 0 36 43"
-      width="34"
-      height="41"
+      width="20"
+      height="24"
       fill="none"
       aria-hidden="true"
     >
@@ -159,11 +159,10 @@ export function TourStage({ children }: { children: ReactNode }) {
       <div ref={surface} className="flight" aria-hidden="true">
         <div className="wing">
           <i />
-          <InkPointer />
-          <div className="shards">
-            {grid
-              .split("")
-              .map((v, i) =>
+          <div className="pointer-body">
+            <InkPointer />
+            <div className="shards">
+              {grid.split("").map((v, i) =>
                 v === "1" ? (
                   <b
                     key={i}
@@ -171,6 +170,7 @@ export function TourStage({ children }: { children: ReactNode }) {
                   />
                 ) : null,
               )}
+            </div>
           </div>
           <span />
         </div>

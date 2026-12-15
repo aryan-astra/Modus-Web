@@ -47,7 +47,11 @@ Open [localhost:3000](http://localhost:3000). To check a production build, run `
 
 The Next.js App Router serves the pages. The [studio](src/components/studio) projects the HTML directory onto the white center of a Three.js tile. GSAP links the camera and guided pointer to scrolling. The pointer only changes sample data. Visitors can also choose a demo directly. Browsers without WebGL show a vector logo, and the system’s reduced motion setting skips the long scroll sequences.
 
-The header reads [`/api/release`](src/app/api/release/route.ts) on load, when the tab becomes visible and every five minutes while visible. The route reports the latest stable version, GitHub stars and ZIP downloads across releases. Repeat downloads count toward the total. The site cannot identify individual users. If no version is available, the header still links to Releases.
+The site reads [`/api/release`](src/app/api/release/route.ts) on load, when the tab becomes visible and every five minutes while visible. The route reports the latest stable version, GitHub stars and ZIP downloads across releases. The header still links to Releases if GitHub is unavailable.
+
+The banner after the 3D intro and the installation guide link to each store once its [public listing](src/lib/stores.ts) matches Modus. While both are pending, the counter shows GitHub downloads. Estimated reach adds available Firefox average daily users and Edge active installs to those downloads. The sources overlap and include repeat downloads. No individual installations are tracked. The Edge storefront endpoint can change independently of the publishing API.
+
+Run `node --test tests/stores.test.mjs` with Node 24 or later to check listing availability and count aggregation.
 
 The new product scenes use HTML, CSS, SVG and procedural graphics. The old popup image belongs to the archived guide. The homepage uses self-hosted fonts. Keep the sample settings and guide aligned with the extension before publishing.
 

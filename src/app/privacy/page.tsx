@@ -16,7 +16,7 @@ const policy = [
   [
     "storage",
     "Local copies and retention",
-    "Modus stores settings and release status in your browser profile. It can read older synced preferences to fill in missing settings. Save transcripts is off by default. When enabled, Modus can save a copy of an opened chat, including its ID, title, messages and capture time. Anyone with access to this browser profile may be able to access those copies.",
+    "Modus stores settings in your browser profile. It can read older synced preferences to fill in missing settings. Save transcripts is off by default. When enabled, Modus can save a copy of an opened chat, including its ID, title, messages and capture time. Anyone with access to this browser profile may be able to access those copies.",
     "Turning the switch off stops new saves. It does not erase old ones. Modus only offers copies less than 90 days old as export backups. This is a limit on reuse, not an automatic deletion schedule.",
   ],
   [
@@ -33,12 +33,13 @@ const policy = [
   [
     "updates",
     "Release checks",
-    "The extension uses browser alarms to check GitHub for stable releases, normally every six hours. It requests public release metadata without credentials, chat content or an account identifier. GitHub receives connection information such as your IP address. You choose whether to download and install an update.",
+    "Firefox Add-ons and Microsoft Edge Add-ons installations use the browser’s update service. Those builds do not contact GitHub to check for updates.",
+    "The unpacked GitHub edition stores release status locally and uses browser alarms to check GitHub for stable releases, normally every six hours. It requests public release metadata without credentials, chat content or an account identifier. GitHub receives connection information such as your IP address. You choose whether to download and install an update.",
   ],
   [
     "site",
     "This website",
-    "The tour uses fictional conversations and example metrics. It does not read your ChatGPT account. The site hosts its fonts and artwork locally, uses no analytics scripts and checks its own release endpoint for the latest GitHub version. Netlify processes requests to serve the hosted website. External sites have their own privacy policies.",
+    "The tour uses fictional conversations and example metrics. It does not read your ChatGPT account. The site hosts its fonts and artwork locally, uses no analytics scripts and checks its own release endpoint for the latest GitHub version. Cloudflare Pages serves the website. Netlify handles redirects from the old address. The site’s servers request public release and star counts from GitHub and supporter totals from Buy Me a Coffee. External sites have their own privacy policies.",
   ],
 ];
 
@@ -59,7 +60,7 @@ export default function Privacy() {
             ))}
           </nav>
           <article>
-            <small>Updated December 15, 2026 · Modus 4.0.0</small>
+            <small>Updated December 16, 2026 · Modus 4.0.0</small>
             {policy.map(([id, title, ...paragraphs]) => (
               <section key={id} id={id}>
                 <h2>{title}</h2>
@@ -68,6 +69,7 @@ export default function Privacy() {
             ))}
             <p>
               See the privacy notices for{" "}
+              <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>,{" "}
               <a href="https://www.netlify.com/privacy/">Netlify</a>,{" "}
               <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> and{" "}
               <a href="https://openai.com/policies/privacy-policy/">OpenAI</a>.

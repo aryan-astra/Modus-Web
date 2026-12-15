@@ -13,6 +13,8 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const approach = 1.05;
 const hold = 2.25;
 const retreat = 1.65;
+// The Ink arrow points up and left, from its stem to the click point.
+const inkHeading = Math.atan2(-38, -21);
 
 export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
   const rail = document.getElementById("features")!;
@@ -22,7 +24,8 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
   const end = document.getElementById("architecture")!;
   const wing = surface.querySelector<HTMLElement>(".wing")!;
   const note = wing.querySelector("span")!;
-  const plane = wing.querySelector("svg")!;
+  const pointer = wing.querySelector<HTMLElement>(".pointer-body")!;
+  const plane = pointer.querySelector("svg")!;
   const ring = wing.querySelector("i")!;
   const pixels = Array.from(wing.querySelectorAll("b"));
   let frame = 0,
@@ -43,6 +46,7 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
   let item: HTMLElement | null = null;
   let phase = "";
   let captionTop: number | undefined;
+  let rotation = 0, heading = 0, lastTime = 0;
 
   function wake() {
     dirty = true;
@@ -112,6 +116,8 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
         mode === "work" || mode === "paper" ? cues.get(stage) : undefined;
       if (!shown) {
         shown = true;
+        rotation = heading = 0;
+        lastTime = time;
         pos = { x: w * 0.47, y: h * 0.89 };
         surface.style.visibility = "visible";
       }
@@ -136,8 +142,7 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
     }
     if (!shown) return;
     const age = (time - begun) / 1000;
-    let angle = 0,
-      scale = 1;
+    let scale = 1;
     const old = pos;
     const moving = phase === "cross" || phase === "out";
     if (moving) {
@@ -153,7 +158,6 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
           t,
         ),
       };
-      angle = 17 * Math.sin(q * Math.PI * 2) * t;
     } else if (token && (!landed || age < approach + hold)) {
       const p = ease(age / approach);
       const sweep = Math.sin(p * Math.PI);
@@ -194,13 +198,20 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
           arc * 52 +
           Math.sin(t * Math.PI * 2) * 20,
       };
-      angle = side * arc * 16;
     }
-    pos.x = Math.max(7, Math.min(w - 39, pos.x));
-    pos.y = Math.max(78, Math.min(h - 44, pos.y));
-    angle += Math.max(-10, Math.min(10, (pos.x - old.x) * 0.55));
+    pos.x = Math.max(26, Math.min(w - 26, pos.x));
+    pos.y = Math.max(96, Math.min(h - 26, pos.y));
+    const dx = pos.x - old.x, dy = pos.y - old.y;
+    if (Math.hypot(dx, dy) > 0.05)
+      heading = Math.atan2(dy, dx) - inkHeading;
+    // Turn through the shortest arc, including across the ±π seam.
+    const delta = heading - rotation;
+    const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
+    const turning = Math.abs(turn) > 0.002;
+    rotation += turn * (turning ? 1 - Math.exp(-(time - lastTime) / 70) : 1);
+    lastTime = time;
     wing.style.transform = "translate3d(" + pos.x + "px," + pos.y + "px,0)";
-    plane.style.transform = "rotate(" + angle + "deg) scale(" + scale + ")";
+    pointer.style.transform = `rotate(${rotation}rad) scale(${scale})`;
     dissolve();
     const alpha = token
       ? ease((age - approach) / 0.3) *
@@ -214,11 +225,11 @@ export function startFlight(surface: HTMLElement, cues: Map<HTMLElement, Cue>) {
       );
       const dy = captionTop !== undefined
         ? Math.min(captionTop, h - 38) - pos.y
-        : pos.y + 80 > h ? -42 : 43;
+        : pos.y + 68 > h ? -58 : 30;
       note.style.transform = "translate(" + dx + "px," + dy + "px)";
     }
     const duration = moving ? 1 : (token ? approach + hold : 0) + retreat;
-    if (!frame && (age < duration || dirty))
+    if (!frame && (age < duration || dirty || turning))
       frame = requestAnimationFrame(draw);
   }
   window.addEventListener("scroll", wake, { passive: true });

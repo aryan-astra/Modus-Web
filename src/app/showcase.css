@@ -335,10 +335,22 @@
   top: 0;
   left: 0;
 }
-.wing svg {
-  max-width: none;
+.wing .pointer-body {
   transform-origin: 0 0;
-  filter: drop-shadow(1px 3px 4px #07143374);
+}
+.wing .shards,
+.wing svg {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  max-width: none;
+}
+.wing .shards {
+  transform-origin: 0 0;
+  transform: scale(0.6);
+}
+.wing svg {
+  filter: drop-shadow(0 1px 2px #07143385);
 }
 .wing i {
   width: 45px;

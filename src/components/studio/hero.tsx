@@ -4,7 +4,7 @@ import { Directory } from "./directory";
 import { Mark } from "../brand";
 import { runStudio } from "./motion";
 
-export function Hero() {
+export function Hero({ downloads }: { downloads: number | null }) {
   const root = useRef<HTMLElement>(null);
   const [reduced, setReduced] = useState<boolean>();
   useEffect(() => {
@@ -35,7 +35,7 @@ export function Hero() {
           <Mark size={290} />
         </div>
         <canvas className="tile" aria-hidden="true" />
-        <Directory />
+        <Directory downloads={downloads} />
         <div className="portal" />
       </div>
     </section>

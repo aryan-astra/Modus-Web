@@ -107,6 +107,7 @@
   gap: 0.6em;
 }
 .index-strip {
+  flex-wrap: wrap;
   padding: 0.53em 0;
   font-size: 0.94em;
 }
@@ -268,6 +269,40 @@
 }
 .showcase .mast .release-tag {
   color: var(--tint);
+}
+.user-count {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  cursor: help;
+}
+.showcase .release-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 500 13px/1.2 "Geist Variable", sans-serif;
+  color: #d3d6df;
+}
+@media (max-width: 1100px) {
+  .showcase .release-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    font-size: 12px;
+  }
+  .showcase .release-info .release-tag {
+    padding: 0;
+  }
+}
+@media (max-width: 540px) {
+  .index-strip {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    row-gap: 0.15em;
+  }
+  .index-strip > span:last-child {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
 }
 .showcase .mast .github {
   background: #fff1;

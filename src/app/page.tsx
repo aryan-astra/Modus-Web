@@ -11,12 +11,18 @@ import { TourStage } from "@/components/tour-pointer";
 import { Workspace } from "@/components/workspace";
 import { Header } from "@/components/header";
 import { Hero } from "@/components/studio/hero";
-export default function Home() {
+import { releaseDownloads } from "@/lib/release-downloads";
+
+export default async function Home() {
+  const downloads = await releaseDownloads().catch((error) => {
+    console.warn("Release count unavailable", error);
+    return null;
+  });
   return (
     <div className="modus showcase">
-      <Header />
+      <Header downloads={downloads} />
       <main>
-        <Hero />
+        <Hero downloads={downloads} />
         <TourStage>
           <Workspace />
           <Papers />

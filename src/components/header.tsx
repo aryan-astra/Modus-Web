@@ -57,7 +57,18 @@ export function Release() {
   );
 }
 
-export function Header() {
+export function UserCount({ downloads }: { downloads: number | null }) {
+  if (downloads === null) return null;
+  const explanation = "GitHub ZIP downloads across releases, including repeat downloads. Unique users are unknown.";
+  return (
+    <span className="user-count" title={explanation}>
+      {downloads.toLocaleString("en-US")} {downloads === 1 ? "user" : "users"}
+      <span className="sr-only">. {explanation}</span>
+    </span>
+  );
+}
+
+export function Header({ downloads = null }: { downloads?: number | null }) {
   const [open, setOpen] = useState(false);
   useEffect(watchTab, []);
   useEffect(() => {
@@ -78,7 +89,10 @@ export function Header() {
     <header className="mast" data-open={open}>
       <div className="identity">
         <Brand animate />
-        <Release />
+        <div className="release-info">
+          <Release />
+          <UserCount downloads={downloads} />
+        </div>
       </div>
       <nav id="pages" aria-label="Main">
         {links.map(([name, path]) => (

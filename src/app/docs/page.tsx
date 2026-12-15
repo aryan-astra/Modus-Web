@@ -139,7 +139,12 @@ export default function Guide() {
             <section id="updates">
               <h2>Updates</h2>
               <p>
-                Modus checks GitHub automatically, normally every six hours.
+                For store installations, Firefox or Edge handles automatic updates
+                after the store approves each release. Check your browser’s
+                extension settings if automatic updates are disabled.
+              </p>
+              <p>
+                The unpacked edition checks GitHub automatically, normally every six hours.
                 The toolbar badge shows <strong>NEW</strong> when Modus finds a
                 newer stable GitHub release. Select View release, download and
                 extract the ZIP into your extension folder, then reload Modus on

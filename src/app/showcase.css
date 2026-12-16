@@ -12,6 +12,19 @@
   color: #fafaff;
   background: var(--night);
 }
+@media screen and (scripting:enabled) and (prefers-reduced-motion:no-preference) {
+  /* The timeline sets the height of each rail. Skip its offscreen contents
+     without removing text, links or hash destinations from the document. */
+  .showcase .journey > section {
+    content-visibility:auto;
+    contain-intrinsic-block-size:auto calc(100svh - 70px);
+  }
+  .showcase .signoff {
+    content-visibility:auto;
+    contain-intrinsic-block-size:auto 650px;
+  }
+  html:not([data-static-tour]) .showcase:not([data-tour]) .mast {content-visibility:hidden}
+}
 .showcase .reel {
   position: relative;
   height: auto;
@@ -366,6 +379,33 @@
   font-size: 10px;
   text-transform: uppercase;
 }
+
+@media(prefers-reduced-motion:no-preference){
+  .stamps .coffee-link {position:relative;isolation:isolate}
+  .stamps .coffee-link::before,.stamps .coffee-link::after{
+    content:"";pointer-events:none;position:absolute;inset:-13px;z-index:-1;
+    background:conic-gradient(at 2px 2px, transparent 75%, #fb559a 0) 0 0/3px 3px;
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    mask-composite:exclude;
+    padding:12px;
+    opacity:0;
+    animation:pixel-wake 8s ease-out infinite;
+  }
+  .stamps .coffee-link::after {animation:none}
+  .stamps .coffee-link:is(:hover,:focus-visible)::after {animation:pixel-pulse 1.05s ease-out}
+  @keyframes pixel-wake {
+    0% {clip-path:inset(10px);opacity:0}
+    3% {clip-path:inset(8px);opacity:.68}
+    12%,100% {clip-path:inset(0);opacity:0}
+  }
+  @keyframes pixel-pulse {
+    0% {clip-path:inset(10px);opacity:0}
+    25% {clip-path:inset(8px);opacity:.68}
+    100% {clip-path:inset(0);opacity:0}
+  }
+  .showcase[data-tour] .stamps .coffee-link::before,
+  .showcase[data-tour] .terminal * {animation-play-state:paused}
+}
 .stamps .coffee-link span {
   width: 8ch;
   text-align: center;
@@ -466,24 +506,6 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   cursor: help;
-}
-.showcase .release-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font: 500 13px/1.2 "Geist Variable", sans-serif;
-  color: #d3d6df;
-}
-@media (max-width: 1100px) {
-  .showcase .release-info {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-    font-size: 12px;
-  }
-  .showcase .release-info .release-tag {
-    padding: 0;
-  }
 }
 @media (max-width: 540px) {
   .index-strip {

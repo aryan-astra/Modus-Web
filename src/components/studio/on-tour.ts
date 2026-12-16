@@ -9,10 +9,12 @@ export function onTour(setup: (module: Studio) => () => void) {
   function start() {
     controller.abort();
     import("./motion").then((studio) => {
-      if (!closed) dispose = setup(studio);
-    }).catch(() => {
+      if (closed) return;
+      document.documentElement.removeAttribute("data-static-tour");
+      dispose = setup(studio);
+    }, () => {
       // A failed split chunk must not leave a blank ten-screen runway.
-      document.documentElement.setAttribute("data-static-tour", "");
+      if (!closed) document.documentElement.setAttribute("data-static-tour", "");
     });
   }
   if (window.scrollY || location.hash) start();

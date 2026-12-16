@@ -21,8 +21,7 @@ import {
   Trash2,
   Undo2,
 } from "lucide-react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { onTour } from "./studio/on-tour";
 import { TourPointer } from "./tour-pointer";
 import { StoreBanner } from "./header";
 import { useSequence } from "./use-sequence";
@@ -173,8 +172,7 @@ export function Workspace() {
     }
   }, [editing]);
 
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
+  useEffect(() => onTour(({ gsap }) => {
     const area = ref.current!;
     const media = gsap.matchMedia(area);
     media.add("(prefers-reduced-motion: no-preference)", () => {
@@ -193,7 +191,7 @@ export function Workspace() {
       });
     });
     return () => media.revert();
-  }, []);
+  }), []);
 
   return (
     <div ref={rail} className="journey work-rail" id="features">

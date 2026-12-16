@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Menu, X, Github, Star, ArrowUpRight } from "lucide-react";
 import { reach, storeLinks, type Listings } from "../lib/stores";
 import { watchTab } from "./bloom-mark";
@@ -15,49 +15,57 @@ const links = [
 
 // Both the directory and masthead show the same tag.
 type Stats = Listings & { tag: string | null; stars: number | null; downloads: number | null };
-let pending: Promise<Stats | null> | undefined;
-function readStats() {
-  return (pending ??= fetch("/api/release")
-    .then(async (response) => {
-      if (!response.ok) return null;
-      return (await response.json()) as Stats;
-    })
-    .finally(() => {
-      pending = undefined;
-    }));
+const empty: Stats = {
+  tag: null, stars: null, downloads: null, firefox: null, edge: null,
+};
+let stats = empty;
+let nextCheck = 0;
+let pending = false;
+const subscribers = new Set<() => void>();
+let timer: number;
+
+// One refresh per page, including when the HTML view mounts another counter.
+async function refresh() {
+  if (pending || document.hidden || Date.now() < nextCheck) return;
+  pending = true;
+  try {
+    const response = await fetch("/api/release", { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) return;
+    const latest: Partial<Stats> = await response.json();
+    nextCheck = Date.now() + 60_000;
+    stats = {
+      tag: latest.tag ?? stats.tag,
+      stars: latest.stars ?? stats.stars,
+      downloads: latest.downloads ?? stats.downloads,
+      firefox: latest.firefox === undefined ? stats.firefox : latest.firefox,
+      edge: latest.edge === undefined ? stats.edge : latest.edge,
+    };
+    subscribers.forEach(notify => notify());
+  } catch {
+    // Keep the last confirmed values and leave release links usable offline.
+  } finally {
+    pending = false;
+  }
+}
+
+function subscribe(notify: () => void) {
+  subscribers.add(notify);
+  if (subscribers.size === 1) {
+    refresh();
+    timer = window.setInterval(refresh, 300_000);
+    document.addEventListener("visibilitychange", refresh);
+  }
+  return () => {
+    subscribers.delete(notify);
+    if (!subscribers.size) {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    }
+  };
 }
 
 function useStats() {
-  const [stats, setStats] = useState<Stats>({
-    tag: null, stars: null, downloads: null, firefox: null, edge: null,
-  });
-  useEffect(() => {
-    let active = true;
-    async function check() {
-      if (document.hidden) return;
-      try {
-        const latest = await readStats();
-        if (active && latest) setStats(previous => ({
-          tag: latest.tag ?? previous.tag,
-          stars: latest.stars ?? previous.stars,
-          downloads: latest.downloads ?? previous.downloads,
-          firefox: latest.firefox === undefined ? previous.firefox : latest.firefox,
-          edge: latest.edge === undefined ? previous.edge : latest.edge,
-        }));
-      } catch {
-        // Leave the release link available when offline.
-      }
-    }
-    check();
-    const timer = window.setInterval(check, 300000);
-    document.addEventListener("visibilitychange", check);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", check);
-    };
-  }, []);
-  return stats;
+  return useSyncExternalStore(subscribe, () => stats, () => empty);
 }
 
 export function Release() {

@@ -74,7 +74,7 @@ export default function Guide() {
               <p>
                 Context warning and Save transcripts start off. You can export
                 without saving transcripts. Read about{" "}
-                <Link href="/privacy#storage">local copies and retention</Link>{" "}
+                <Link prefetch={false} href="/privacy#storage">local copies and retention</Link>{" "}
                 before enabling them on a shared device.
               </p>
             </section>
@@ -134,7 +134,7 @@ export default function Guide() {
                 prepares one conversation to copy into another tool. Review it
                 before sharing.
               </p>
-              <Link href="/#exports" className="guide">
+              <Link prefetch={false} href="/#exports" className="guide">
                 Compare PDF layouts
               </Link>
             </section>

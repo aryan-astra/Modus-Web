@@ -51,7 +51,7 @@ export function runStudio(root: HTMLElement, still: boolean) {
     portal.style.opacity = String(step(0.847, 0.986));
     fallback.style.opacity = tile
       ? "0"
-      : String(step(0.3, 0.52) * (1 - step(0.825, 0.902)));
+      : String(step(0.14, 0.23) * (1 - step(0.825, 0.902)));
     fallback.style.transform = "scale(" + (1 + 6 * dive) + ")";
     if (progress >= 0.987 || progress === 0) {
       tile?.suspend();
@@ -62,6 +62,7 @@ export function runStudio(root: HTMLElement, still: boolean) {
       import("./tile")
         .then(async ({ buildTile }) => {
           if (closed) return;
+          if (state.p >= 0.987 || !state.p) { loading = false; return; }
           const scene = await buildTile(canvas);
           if (closed) return scene?.dispose();
           tile = scene;
@@ -109,7 +110,7 @@ export function runStudio(root: HTMLElement, still: boolean) {
           endTrigger: next,
           end: "top 70px",
           scrub: 0.82,
-          invalidateOnRefresh: true,
+          onRefresh: render,
         },
       });
   const move = (e: PointerEvent) => {

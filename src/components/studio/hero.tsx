@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Directory } from "./directory";
 import { Mark } from "../brand";
-import { runStudio } from "./motion";
+import { onTour } from "./on-tour";
 
 export function Hero({ downloads }: { downloads: number | null }) {
   const root = useRef<HTMLElement>(null);
@@ -17,7 +17,7 @@ export function Hero({ downloads }: { downloads: number | null }) {
   useEffect(() => {
     if (reduced === undefined) return;
     document.documentElement.toggleAttribute("data-quiet", reduced);
-    const dispose = runStudio(root.current!, reduced);
+    const dispose = onTour(({ runStudio }) => runStudio(root.current!, reduced));
     return () => {
       dispose();
       document.documentElement.removeAttribute("data-quiet");

@@ -24,7 +24,7 @@ export function Mark({ size = 32 }: { size?: number }) {
 
 export function Brand({ animate = false }: { animate?: boolean }) {
   return (
-    <Link href="/" className="wordmark" aria-label="Modus home">
+    <Link prefetch={false} href="/" className="wordmark" aria-label="Modus home">
       {animate ? <BloomMark /> : <Mark />}
       Modus
     </Link>

@@ -2,8 +2,7 @@
 import { useSequence } from "./use-sequence";
 import { useRef, useState, useEffect } from "react";
 import { Database, PanelsTopLeft } from "lucide-react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { onTour } from "./studio/on-tour";
 import { Mark, repo, download } from "./brand";
 
 const layers = [
@@ -54,8 +53,7 @@ export function Inside() {
   const ref = useRef<HTMLDivElement>(null);
   const [active, set] = useState(0);
   const rail = useSequence(layers.length, (index) => set(Math.max(0, index)));
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
+  useEffect(() => onTour(({ gsap }) => {
     const area = ref.current!;
     const animated = gsap.context(() => {
       const media = gsap.matchMedia();
@@ -119,7 +117,7 @@ export function Inside() {
       });
     }, area.parentElement!);
     return () => animated.revert();
-  }, []);
+  }), []);
   return (
     <div ref={ref} className="inside">
       <div className="journey architecture-rail" ref={rail} id="architecture">

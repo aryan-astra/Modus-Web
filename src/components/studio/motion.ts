@@ -2,6 +2,9 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { buildTile } from "./tile";
 
+gsap.registerPlugin(ScrollTrigger);
+export { gsap };
+
 export function runStudio(root: HTMLElement, still: boolean) {
   const stage = root.querySelector<HTMLElement>(".view")!;
   const canvas = root.querySelector<HTMLCanvasElement>(".tile")!;
@@ -10,12 +13,12 @@ export function runStudio(root: HTMLElement, still: boolean) {
   const portal = root.querySelector<HTMLElement>(".portal")!;
   const home = root.closest<HTMLElement>(".showcase")!;
   const next = document.getElementById("features")!;
-  gsap.registerPlugin(ScrollTrigger);
   const state = { p: 0, tilt: 0 };
   let width = 0,
     height = 0,
     closed = false;
-  let tile: ReturnType<typeof buildTile>;
+  let tile: Awaited<ReturnType<typeof buildTile>>;
+  let loading = false;
   function render() {
     if (!width || !height || closed) return;
     const progress = state.p;
@@ -43,16 +46,29 @@ export function runStudio(root: HTMLElement, still: boolean) {
     const alpha = 1 - step(0.123, 0.209);
     paper.style.transform = "scale(" + scale + ")";
     paper.style.opacity = String(alpha);
-    paper.style.background = tile ? "transparent" : "white";
+    paper.style.background = tile && progress > 0 ? "transparent" : "white";
     paper.inert = scale < 0.52;
     portal.style.opacity = String(step(0.847, 0.986));
     fallback.style.opacity = tile
       ? "0"
       : String(step(0.3, 0.52) * (1 - step(0.825, 0.902)));
     fallback.style.transform = "scale(" + (1 + 6 * dive) + ")";
-    if (progress >= 0.987) {
+    if (progress >= 0.987 || progress === 0) {
       tile?.suspend();
       return;
+    }
+    if (!loading) {
+      loading = true;
+      import("./tile")
+        .then(async ({ buildTile }) => {
+          if (closed) return;
+          const scene = await buildTile(canvas);
+          if (closed) return scene?.dispose();
+          tile = scene;
+          canvas.style.opacity = tile ? "1" : "0";
+          render();
+        })
+        .catch(() => { if (!closed) lose(); });
     }
     tile?.draw(
       {
@@ -112,34 +128,12 @@ export function runStudio(root: HTMLElement, still: boolean) {
     canvas.style.opacity = "0";
     render();
   };
-  let idle: number | undefined;
-  const loadTile = () => {
-    if (idle !== undefined) window.cancelIdleCallback(idle);
-    window.removeEventListener("scroll", loadTile);
-    if (closed) return;
-    import("./tile")
-      .then(({ buildTile }) => {
-        if (closed) return;
-        tile = buildTile(canvas);
-        canvas.style.opacity = tile ? "1" : "0";
-        render();
-      })
-      .catch(lose);
-  };
   if (!still) {
     stage.addEventListener("pointermove", move);
     canvas.addEventListener("webglcontextlost", lose);
-    // Prioritize the HTML directory. Begin loading early if visitors scroll
-    // before the first idle slot, without delaying touch or wheel handling.
-    if (window.requestIdleCallback && !scrollY) {
-      idle = window.requestIdleCallback(loadTile, { timeout: 450 });
-      window.addEventListener("scroll", loadTile, { passive: true, once: true });
-    } else loadTile();
   }
   return () => {
     closed = true;
-    if (idle !== undefined) window.cancelIdleCallback(idle);
-    window.removeEventListener("scroll", loadTile);
     observer.disconnect();
     if ("scrollTrigger" in tween) tween.scrollTrigger?.kill();
     tween.kill();

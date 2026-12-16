@@ -65,7 +65,10 @@ function magneticGap(progress: number, from: number, to: number) {
   return 0.095 * (1 - rebound) * Math.sin(Math.PI * rebound) ** 2;
 }
 
-export function buildTile(canvas: HTMLCanvasElement) {
+// Give input and scroll painting a turn between the studio lighting and
+// each pair of engraved plates, especially on slower phones.
+const yieldFrame = () => new Promise<void>((done) => requestAnimationFrame(() => done()));
+export async function buildTile(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
   if (!gl) return;
   const renderer = new T.WebGLRenderer({
@@ -76,6 +79,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
   });
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(35, 1, 0.02, 45);
+  await yieldFrame();
   const studio = new RoomEnvironment();
   const pmrem = new T.PMREMGenerator(renderer);
   // Broad studio reflections need fewer samples than the sharp circuit mask.
@@ -164,8 +168,8 @@ export function buildTile(canvas: HTMLCanvasElement) {
         depth,
         bevelSize: bevel,
         bevelThickness: bevel,
-        bevelSegments: 4,
-        curveSegments: 10,
+        bevelSegments: compact ? 3 : 4,
+        curveSegments: compact ? 7 : 10,
       }),
       material,
     );
@@ -193,6 +197,7 @@ export function buildTile(canvas: HTMLCanvasElement) {
   ] as const;
   let bottom = faceFront - designs.reduce((sum, [depth]) => sum + depth, 0);
   for (const [depth, width, material, opening] of designs) {
+    if (layers.length % 2 === 0) await yieldFrame();
     const layer = new T.Group();
     const bevel = Math.min(depth * 0.265, 0.022);
     const circuit = engrave(material, layers.length, opening);

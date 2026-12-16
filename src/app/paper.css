@@ -55,11 +55,11 @@
   transform-origin: 50% 90%;
 }
 .sheet[data-place="1"] {
-  opacity: 0.72;
+  opacity: 0.95;
   transform: translate(20%, 1%) rotate(11deg) scale(0.95);
 }
 .sheet[data-place="2"] {
-  opacity: 0.6;
+  opacity: 0.93;
   transform: translate(-20%, 2%) rotate(-12deg) scale(0.93);
 }
 .sheet[aria-hidden="true"] {
@@ -83,7 +83,7 @@
 }
 .sheet[data-style="Blueprint"] {
   --paper-ink: #15243b;
-  --paper-accent: #184fb3;
+  --paper-accent: #153f91;
   --paper-rule: #becfe8;
   --paper-body: 11;
   --paper-leading: 1.42;

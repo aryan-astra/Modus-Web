@@ -36,7 +36,7 @@ async function listing(url: string, parse: (data: Metadata) => Listing) {
       signal: AbortSignal.timeout(3500),
     });
     if (response.ok) return parse(await response.json());
-    if ([401, 403, 404, 410].includes(response.status)) return null;
+    if ([404, 410].includes(response.status)) return null;
   } catch {
     // A transient failure must not clear the other store or GitHub stats.
   }

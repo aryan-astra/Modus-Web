@@ -1,3 +1,4 @@
+import { Visits } from "./visits";
 import { Brand, repo } from "./brand";
 
 export function Footer() {
@@ -11,7 +12,7 @@ export function Footer() {
         <a href={repo + "/issues"}>Report an issue</a>
       </nav>
       <small>
-        Modus is independent of OpenAI. ChatGPT is a trademark of OpenAI.
+        Modus is independent of OpenAI. ChatGPT is a trademark of OpenAI. <Visits />
       </small>
     </footer>
   );

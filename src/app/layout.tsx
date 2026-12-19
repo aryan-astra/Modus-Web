@@ -1,3 +1,4 @@
+import { Measurement } from "@/components/measurement";
 import type { Metadata } from "next";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
-      <body>{children}</body>
+      <body>{children}<Measurement /></body>
     </html>
   );
 }

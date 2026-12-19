@@ -39,7 +39,8 @@ const policy = [
   [
     "site",
     "This website",
-    "The tour uses fictional conversations and example metrics. It does not read your ChatGPT account. The site hosts its fonts and artwork locally and uses no analytics scripts. Cloudflare Pages serves the website. Netlify handles redirects from the old address.",
+    "The tour uses fictional conversations and example metrics. It does not read your ChatGPT account. Cloudflare Web Analytics measures page views, referring sites, devices and loading performance. The website also counts visits, tour sections reached and clicks to GitHub, releases, stores and Buy Me a Coffee. Cloudflare Pages serves the website. Netlify handles redirects from the old address.",
+    "Our counters keep a timestamp and milestone flags in session storage for this tab. A visit restarts after 30 minutes without a recorded interaction. Only fixed event names are sent to our counter, which stores daily totals without visitor IDs, IP addresses or chat data. We display total visits publicly. These counters respect Do Not Track and Global Privacy Control. Clicks do not confirm an installation or payment.",
     "The site’s servers check public listings and aggregate counts from GitHub, Firefox Add-ons, Microsoft Edge Add-ons and Buy Me a Coffee. Estimated reach adds GitHub ZIP downloads, Firefox average daily users and Edge active installs when available. Repeat downloads and people using multiple browsers can count more than once. We do not track individual installations. External sites have their own privacy policies.",
   ],
 ];
@@ -61,7 +62,7 @@ export default function Privacy() {
             ))}
           </nav>
           <article>
-            <small>Updated December 16, 2026 · Modus 4.0.0</small>
+            <small>Updated December 17, 2026 · Modus 4.0.0</small>
             {policy.map(([id, title, ...paragraphs]) => (
               <section key={id} id={id}>
                 <h2>{title}</h2>

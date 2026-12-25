@@ -38,6 +38,23 @@ test("paw sides match mouse buttons, stay down when held and release into a drag
   s.up();
 });
 
+test("the pet can leave a label and sit at the new dock without breaking a drag", () => {
+  const s = create();
+  s.move(810, 211, .2);
+  s.press(0);
+  assert.equal(s.home(240, 320), false);
+  advance(s, 1);
+  assert.ok(s.feet.x > 780);
+  s.up();
+  assert.equal(s.home(240, 320), true);
+  advance(s, 2);
+  assert.ok(Math.hypot(s.feet.x - 240, s.feet.y - 320) < .1 && s.pose.sit > .99);
+  s.bounds(350, 740);
+  s.home(178, 260);
+  advance(s, 2);
+  assert.ok(Math.hypot(s.feet.x - 178, s.feet.y - 260) < .1);
+});
+
 test("scroll rolls, idle leads to a nap, movement wakes it", () => {
   const s = create();
   s.scroll(-130);

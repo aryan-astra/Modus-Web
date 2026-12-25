@@ -159,6 +159,19 @@ export function createMotion(width: number, height: number, start: Point, play: 
     ball.vx = ball.vy = chasing = 0;
   }
 
+  // Return to the sitting spot without counting the trip as a shake gesture.
+  function home(x: number, y: number) {
+    if (ball.held || dragStart || chasing) return false;
+    if (active || aim.x !== x || aim.y !== y) {
+      heading = atan2((y - feet.y) / .62, x - feet.x);
+      aim.x = x;
+      aim.y = y;
+      active = false;
+      stir();
+    }
+    return true;
+  }
+
   function roll(dt: number) {
     if (ball.held || (!ball.vx && !ball.vy)) return;
     const drag = exp(-2.1 * dt);
@@ -250,5 +263,5 @@ export function createMotion(width: number, height: number, start: Point, play: 
     }
   }
 
-  return { pose, feet, ball, tick, move, press, up, scroll, grab, pull, release, cancel, bounds };
+  return { pose, feet, ball, tick, move, press, up, scroll, grab, pull, release, cancel, bounds, home };
 }

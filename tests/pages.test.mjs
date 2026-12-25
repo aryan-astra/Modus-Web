@@ -25,7 +25,7 @@ test("public pages are discoverable without executing the tour", { skip }, () =>
   }
 });
 
-test("install links render before stats load and the cat sits between the intro and exports", { skip }, () => {
+test("install links and the interactive workspace render without loading companion audio", { skip }, () => {
   const html = read("index.html").replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
   const mast = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
   assert.ok(mast);
@@ -36,9 +36,14 @@ test("install links render before stats load and the cat sits between the intro 
   }
   assert.doesNotMatch(html, /store-banner|class="flight"/);
   assert.match(html, /class="reel"[\s\S]*id="features"[\s\S]*Toss the yarn[\s\S]*id="exports"/);
-  assert.match(html, /aria-pressed="false" aria-label="Cat sounds"/);
+  assert.match(html, /id="workspace-heading">Inside <em>Modus\.<\/em>/);
+  for (const label of ["Activity", "Sidebar", "Selection", "History"])
+    assert.ok(html.includes(">" + label + "</button>"));
+  assert.match(html, /data-pet="cat"[^>]*aria-pressed="true"/);
+  assert.match(html, /data-pet="duck"[^>]*aria-pressed="false"/);
+  assert.match(html, /aria-label="Companion sounds" aria-pressed="false"/);
   assert.doesNotMatch(html, /(?:href|src)="[^"]+\.mp3"/);
-  for (const file of ["yarn.svg", "sounds/cat-trill.mp3", "sounds/cat-purr.mp3"])
+  for (const file of ["yarn.svg", "sounds/cat-trill.mp3", "sounds/cat-purr.mp3", "sounds/duck.mp3", "sounds/soft-tap.mp3", "sounds/roll.mp3"])
     assert.ok(existsSync(new URL(file, out)));
 });
 

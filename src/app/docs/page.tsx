@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Header, StoreBanner } from "@/components/header";
+import { Header } from "@/components/header";
+import { storeLinks } from "@/lib/stores";
 import { Footer } from "@/components/footer";
 import { download, repo } from "@/components/brand";
 import { Settings } from "@/components/settings";
@@ -31,7 +32,10 @@ export default function Guide() {
           <article>
             <section id="install">
               <h2>Installation</h2>
-              <StoreBanner />
+              <p>
+                Install Modus from <a href={storeLinks.firefox}>Firefox Add-ons</a> or{" "}
+                <a href={storeLinks.edge}>Microsoft Edge Add-ons</a>.
+              </p>
               <p>
                 This guide covers <strong>Modus 4.0.0</strong>. Check the version
                 beside the Modus name in your toolbar popup. Earlier releases

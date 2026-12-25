@@ -2,7 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import "./install-links.css";
-import { Menu, X, Github, Star, ArrowUpRight } from "lucide-react";
+import { Menu, X, Github, Star } from "lucide-react";
 import { reach, storeLinks, type Listings } from "../lib/stores";
 import { watchTab } from "./bloom-mark";
 import { Brand, repo, download } from "./brand";
@@ -95,26 +95,6 @@ export function UserCount({ downloads: initial }: { downloads: number | null }) 
       {metric.total.toLocaleString("en-US")} {metric.label}
       <span className="sr-only">. {metric.explanation}</span>
     </span>
-  );
-}
-
-export function StoreBanner() {
-  const { firefox, edge } = useStats();
-  if (!firefox && !edge) return null;
-  return (
-    <aside className="store-banner" aria-label="Install Modus from your browser’s store">
-      <strong>Get Modus</strong>
-      {firefox && (
-        <a href={storeLinks.firefox} aria-label="Get Modus on Firefox Add-ons">
-          Firefox <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
-      )}
-      {edge && (
-        <a href={storeLinks.edge} aria-label="Get Modus on Microsoft Edge Add-ons">
-          Microsoft Edge <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
-      )}
-    </aside>
   );
 }
 

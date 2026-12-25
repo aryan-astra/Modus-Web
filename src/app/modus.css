@@ -313,7 +313,7 @@ html[data-quiet] {
     padding: 0 21px;
   }
 }
-@media (max-width: 759px) {
+@media (max-width: 1100px) {
   .mast {
     height: 72px;
   }
@@ -353,6 +353,8 @@ html[data-quiet] {
     display: block;
     margin-left: 16px;
   }
+}
+@media (max-width: 759px) {
   .cta {
     justify-content: center;
     margin-top: 21px;
@@ -907,58 +909,6 @@ html[data-quiet] {
   .mast .repo-stars {
     display: none;
   }
-}
-.modus .store-banner {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  color: #f4f7ff;
-  background: linear-gradient(100deg, #0c0d11, #132549 47%, #0c0d11);
-  padding: 10px 12px;
-  font: 500 14px/1.2 "Geist Variable", sans-serif;
-}
-.store-banner::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: conic-gradient(at 2px 2px, transparent 75%, #77afff80 0) 0 0 / 9px 9px;
-  mask-image: linear-gradient(90deg, transparent, black 17%, transparent 38% 62%, black 83%, transparent);
-}
-.modus .store-banner strong {
-  margin-inline-end: 10px;
-  font-weight: 600;
-  letter-spacing: -.025em;
-}
-.modus .store-banner a {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding-inline: 14px;
-  min-height: 40px;
-  color: #e6f0ff;
-  background: #152442;
-  border: 1px solid #81acff52;
-  border-radius: 999px;
-  text-decoration: none;
-  font-size: 14px;
-  transition: color .2s, background-color .2s;
-}
-.modus .store-banner a:is(:focus-visible, :hover) {
-  background: #deebff;
-  color: #111824;
-}
-.inner .store-banner {
-  margin-block: 20px;
-  border-radius: 14px;
-}
-@media (max-width: 480px) {
-  .modus .store-banner strong { display: none; }
-  .modus .store-banner a { min-height: 44px; padding-inline: 10px; }
 }
 @media screen {
   body:has(.modus) {

@@ -27,7 +27,7 @@
 .install-links span {
   display: none;
 }
-@media (min-width: 1520px) {
+@media (min-width: 1580px) {
   .install-links a { padding: 0 10px; font-size: 14px }
   .install-links span { display: inline }
 }
@@ -35,13 +35,13 @@
   .mast .install-links { margin-left: auto }
   .mast a.github { margin-left: 0 }
 }
-@media (max-width: 580px) {
+@media (max-width: 660px) {
   .mast .identity .release-info { display: none }
   .mast .install-links { margin-right: 6px; gap: 0 }
   .install-links a { min-width: 39px }
   .mast button.menu { display: grid; width: 36px; height: 44px; place-items: center; margin-left: 4px }
 }
-@media (max-width: 454px) {
+@media (max-width: 495px) {
   .mast .wordmark { font-size: 0; gap: 0 }
   .mast .wordmark svg { width: 31px }
 }

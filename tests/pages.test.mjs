@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
+import { storeLinks } from "../src/lib/stores.ts";
 
 const out = new URL("../out/", import.meta.url);
 const read = path => readFileSync(new URL(path, out), "utf8");
@@ -22,6 +23,23 @@ test("public pages are discoverable without executing the tour", { skip }, () =>
       }
     }
   }
+});
+
+test("install links render before stats load and the cat sits between the intro and exports", { skip }, () => {
+  const html = read("index.html").replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+  const mast = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
+  assert.ok(mast);
+  for (const [key, url] of Object.entries(storeLinks)) {
+    assert.ok(mast.includes('href="' + url + '"'));
+    assert.ok(mast.includes('src="/brands/' + key + '.png"'));
+    assert.ok(existsSync(new URL("brands/" + key + ".png", out)));
+  }
+  assert.doesNotMatch(html, /store-banner|class="flight"/);
+  assert.match(html, /class="reel"[\s\S]*id="features"[\s\S]*Toss the yarn[\s\S]*id="exports"/);
+  assert.match(html, /aria-pressed="false" aria-label="Cat sounds"/);
+  assert.doesNotMatch(html, /(?:href|src)="[^"]+\.mp3"/);
+  for (const file of ["yarn.svg", "sounds/cat-trill.mp3", "sounds/cat-purr.mp3"])
+    assert.ok(existsSync(new URL(file, out)));
 });
 
 test("initial homepage HTML, styles and modern scripts stay below 225 KiB gzip", { skip }, () => {

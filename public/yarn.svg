@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <clipPath id="ball">
+      <circle cx="50" cy="50" r="50"/>
+    </clipPath>
+    <clipPath id="under">
+      <path d="M-5 63C0 38 22 34 32 47Q50 75 92 79H104V-5H-5Z"/>
+    </clipPath>
+    <clipPath id="left">
+      <path d="M26 48C42 34 38 9 60-4H-5V72Z"/>
+    </clipPath>
+    <radialGradient id="wool" cx=".35" cy=".26" r=".75">
+      <stop stop-color="#ffdf77"/>
+      <stop offset=".52" stop-color="#ffbc40"/>
+      <stop offset=".88" stop-color="#ed951e"/>
+      <stop offset="1" stop-color="#d67a16"/>
+    </radialGradient>
+    <radialGradient id="light" cx=".33" cy=".25" r=".78">
+      <stop stop-color="#fff9c2" stop-opacity=".23"/>
+      <stop offset=".48" stop-color="#ffdb74" stop-opacity="0"/>
+      <stop offset=".86" stop-color="#af4b08" stop-opacity=".11"/>
+      <stop offset=".96" stop-color="#9f4304" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#ffda66" stop-opacity=".23"/>
+    </radialGradient>
+    <path id="crown" d="M8 17Q27 3 58 7 M2 30Q23 11 55 17 M-2 43Q19 20 50 27 M-3 55Q17 30 48 37"/>
+    <path id="right" d="M26 48C42 34 38 9 60-4 M32 56C52 37 49 12 69-3 M39 62C62 41 60 17 78 2 M46 69C71 47 72 20 87 8 M54 75C81 53 83 27 95 16 M63 81C87 62 94 38 102 29 M74 85Q96 66 105 48"/>
+    <path id="wrap" d="M-5 63C0 38 22 34 32 47Q50 75 92 79 M-3 72C1 55 16 42 25 55Q45 85 83 88 M-1 82C4 67 11 54 21 67Q38 90 70 96 M4 90C10 67 12 69 20 81Q35 98 58 104"/>
+  </defs>
+  <g clip-path="url(#ball)">
+    <path fill="url(#wool)" d="M0 0h100v100H0z"/>
+    <g fill="none" stroke="#aa4f00" stroke-width="2.7" stroke-opacity=".72" stroke-linecap="round">
+      <g clip-path="url(#under)">
+        <g clip-path="url(#left)">
+          <use href="#crown" stroke-width="5.4" stroke-opacity=".2"/>
+          <use href="#crown"/>
+          <use href="#crown" stroke="#fff7a2" transform="translate(0 3)"/>
+        </g>
+        <use href="#right" stroke-width="5.4" stroke-opacity=".2"/>
+        <use href="#right"/>
+        <use href="#right" stroke="#fff7a2" transform="translate(3 1)"/>
+      </g>
+      <use href="#wrap" stroke-width="5.4" stroke-opacity=".2"/>
+      <use href="#wrap"/>
+      <use href="#wrap" stroke="#fff7a2" stroke-opacity=".58" transform="translate(0 3.5)"/>
+      <path stroke="#fffbd9" stroke-width="2.3"
+        d="M20 21Q25 19 31 18 M14 36Q18 33 24 32 M39 32Q42 26 44 20 M47 37L49 33 M15 44L18 43 M23 44Q26 45 29 48"/>
+    </g>
+    <path fill="url(#light)" d="M0 0h100v100H0z"/>
+  </g>
+</svg>

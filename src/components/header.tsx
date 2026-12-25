@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
+import "./install-links.css";
 import { Menu, X, Github, Star, ArrowUpRight } from "lucide-react";
 import { reach, storeLinks, type Listings } from "../lib/stores";
 import { watchTab } from "./bloom-mark";
@@ -116,6 +118,24 @@ export function StoreBanner() {
   );
 }
 
+// Published listings stay reachable even if the usage report is offline.
+function InstallLinks() {
+  return (
+    <div className="install-links" role="group" aria-label="Install Modus">
+      {(["firefox", "edge"] as const).map((browser) => {
+        const name = browser === "firefox" ? "Firefox" : "Microsoft Edge";
+        const label = `Get Modus on ${name} Add-ons`;
+        return (
+          <a key={browser} href={storeLinks[browser]} title={label} aria-label={label}>
+            <Image src={`/brands/${browser}.png`} width={23} height={23} alt="" unoptimized />
+            <span>{name}</span>
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
 export function Header({ downloads = null }: { downloads?: number | null }) {
   const [open, setOpen] = useState(false);
   const { tag, stars } = useStats();
@@ -150,6 +170,7 @@ export function Header({ downloads = null }: { downloads?: number | null }) {
           </a>
         ))}
       </nav>
+      <InstallLinks />
       <a
         href={repo}
         target="_blank"

@@ -20,7 +20,7 @@
 
 </div>
 
-Scroll through the assembly of the Modus logo, inspect a reply, then print a sample conversation in **Digest**, **Folio**, or **Blueprint**. The demos use fictional chats and reset when you reload the page. You can try them without signing in to ChatGPT.
+Watch the Modus logo assemble, toss some yarn to the black kitten, then print a sample conversation in **Digest**, **Folio**, or **Blueprint**. The examples use fictional chats. You can try them without signing in to ChatGPT.
 
 ## Run locally
 
@@ -37,7 +37,7 @@ Open [localhost:3000](http://localhost:3000). To check a production build, run `
 
 | Route | Contents |
 | --- | --- |
-| `/` | Scroll through the Modus mark, try chat controls, print a sample and explore how the extension works. |
+| `/` | Explore chat features, try the PDF layouts and install Modus for Firefox or Microsoft Edge. |
 | `/docs` | Install, try the settings panel, export chats and update the extension. |
 | `/privacy` | Read how the extension handles messages, local copies, removal and release checks. |
 | `/terms` | Review account actions, export limitations, updates and the extension license. |
@@ -45,7 +45,9 @@ Open [localhost:3000](http://localhost:3000). To check a production build, run `
 
 ## Design and development
 
-The Next.js App Router serves the pages. The [studio](src/components/studio) projects the HTML directory onto the white center of a Three.js tile. GSAP links the camera and guided pointer to scrolling. The pointer only changes sample data. Visitors can also choose a demo directly. Browsers without WebGL show a vector logo, and the system’s reduced motion setting skips the long scroll sequences.
+The Next.js App Router serves the pages. The [studio](src/components/studio) projects the HTML directory onto the white center of a Three.js tile. GSAP links the camera to scrolling. Browsers without WebGL show a vector logo, and the system’s reduced motion setting skips the long scroll sequences.
+
+The [kitten](src/components/cat) uses Canvas 2D and follows the visitor’s pointer within its play area. Drag the yarn or choose **Toss the yarn**. Sound is off by default. The animation pauses offscreen, and reduced motion keeps the cat still.
 
 The site reads [`/api/release`](src/app/api/release/route.ts) on load, when the tab becomes visible and every five minutes while visible. The route reports the latest stable version, GitHub stars and ZIP downloads across releases. The header still links to Releases if GitHub is unavailable.
 

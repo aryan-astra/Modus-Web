@@ -85,6 +85,11 @@ export function mountStage(section: HTMLElement, visible: () => boolean) {
     frame = last = 0;
     if (!visible() || document.hidden) {
       voice?.pause();
+      if (held) {
+        if (yarn.hasPointerCapture(held.id)) yarn.releasePointerCapture(held.id);
+        held = undefined;
+        scene.stopBall();
+      }
       return;
     }
     if (reduced.matches) {
@@ -171,7 +176,7 @@ export function mountStage(section: HTMLElement, visible: () => boolean) {
     held = undefined;
   }, options);
   section.addEventListener("pointermove", e => {
-    if (!held && !reduced.matches && e.isPrimary) scene.look(point(e));
+    if (visible() && !held && !reduced.matches && e.isPrimary) scene.look(point(e));
   }, { ...options, passive: true });
   section.addEventListener("pointerleave", e => {
     if (!held && e.pointerType === "mouse") scene.look();

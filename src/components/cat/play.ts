@@ -23,19 +23,21 @@ export function playground(width: number, height: number) {
   let pointer: Point | undefined;
   let idle = 0, chasing = 0, swat = 0, sinceThrow = 0;
   let vx = 0, vy = 0, vz = 0;
-  let dragging = false;
+  let dragging = false, curious = true;
   const onFloor = (x: number, y: number) => ({
     x: clamp(x, radius + 10, width - radius - 10),
     y: clamp(y, 80, height - 15),
   });
 
   function look(at?: Point) {
+    if (at) curious = false;
     pointer = at;
     idle = 0;
     pose.sleep = 0;
   }
 
   function bat() {
+    curious = false;
     swat = .5;
     idle = 0;
     pose.sleep = 0;
@@ -43,6 +45,7 @@ export function playground(width: number, height: number) {
 
   function drag(x: number, y: number) {
     look();
+    curious = false;
     dragging = true;
     chasing = 0;
     const next = onFloor(x, y);
@@ -54,6 +57,7 @@ export function playground(width: number, height: number) {
 
   function release(dx?: number, dy = 0) {
     look();
+    curious = false;
     dragging = false;
     const direction = ball.x < width / 2 ? 1 : -1;
     vx = dx === undefined ? direction * width * 1.28 : clamp(dx, -940, 940);
@@ -97,6 +101,13 @@ export function playground(width: number, height: number) {
     chasing = Math.max(0, chasing - dt);
     swat = Math.max(0, swat - dt);
     sinceThrow += dt;
+    // One unprompted pat shows that the toy is alive. After a visitor
+    // picks up the ball, leave it where they played with it.
+    if (curious && idle > 7) {
+      curious = false;
+      chasing = 2.4;
+      sinceThrow = .26;
+    }
     const play = dragging || chasing > 0;
     const follow = play ? ball : idle < 5 ? pointer : undefined;
     const target = follow ?? home;
@@ -113,7 +124,7 @@ export function playground(width: number, height: number) {
     // play area when someone is reading or using the feature controls.
     const standOff = aim.x < width / 2 ? 1 : -1;
     const offset = play ? standOff * 59 : clamp((width / 2 - aim.x) * .42, -37, 37);
-    const x = clamp(target.x + (follow ? offset : 0), 74, width - 76);
+    const x = clamp(target.x + (follow ? offset : 0), 74, width - 92);
     const y = clamp(target.y + (follow === pointer && pointer ? 76 : 0), 168, height - 22);
     const left = Math.hypot(x - cat.x, y - cat.y);
     const speed = Math.min(530, left * 5.9);

@@ -18,11 +18,17 @@ export function FeatureStage() {
     const section = root.current!;
     let stage: ReturnType<typeof mountStage>;
     let disposed = false, shown = false, loading = false;
-    // The opening 3D sequence and the cat never need to run together.
+    // On phones the copy reaches the viewport well before the cat. Load
+    // at the edge, then wait until the opening in the floor is in view.
     const observer = new IntersectionObserver(([entry]) => {
-      shown = entry.isIntersecting;
-      if (stage) stage.sync();
-      else if (shown && !loading) {
+      const fraction = entry.intersectionRatio;
+      const visible = fraction > .001 && (shown || fraction >= .72 ||
+        entry.intersectionRect.height >= window.innerHeight * .78);
+      if (visible !== shown) {
+        shown = visible;
+        stage?.sync();
+      }
+      if (entry.isIntersecting && !stage && !loading) {
         loading = true;
         import("./stage").then(({ mountStage }) => {
           if (disposed) return;
@@ -30,8 +36,8 @@ export function FeatureStage() {
           if (stage) section.dataset.ready = "";
         }).catch(() => { loading = false; });
       }
-    }, { threshold: .2 });
-    observer.observe(section);
+    }, { threshold: [0, .01, .25, .5, .6, .72, 1] });
+    observer.observe(section.querySelector("canvas")!);
     return () => {
       disposed = true;
       observer.disconnect();

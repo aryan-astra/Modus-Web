@@ -39,6 +39,16 @@ test("a thrown ball rolls, bounces, gets batted once and stays in reach", () => 
   assert.deepEqual(scene.ball, { x, y, lift: 0, roll });
 });
 
+test("a curious kitten nudges untouched yarn only once", () => {
+  const scene = playground(480, 330);
+  const start = scene.ball.x;
+  run(scene, 10);
+  assert.ok(scene.ball.x < start);
+  const resting = { ...scene.ball };
+  run(scene, 10);
+  assert.deepEqual(scene.ball, resting);
+});
+
 test("drag cancel and extreme throws are bounded across refresh rates", () => {
   const positions = [30, 60, 120].map(fps => {
     const scene = playground(310, 260);

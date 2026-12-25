@@ -177,7 +177,7 @@ export function drawKitten(c: Paint, p: Pose) {
   };
   c.save();
   c.lineCap = "round";
-  if (away < .5) tail(c, p, hip, hipY + 6, 1 - travel - side * travel);
+  if (away < .5) tail(c, p, hip, hipY + 6, .64 * (1 - travel) - side * travel);
   if (away >= .5) face();
   if (travel < 1) oval(c, hip, -14, 30 * (1 - travel), 13 * (1 - travel), ink);
   legs(true);

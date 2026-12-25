@@ -1,0 +1,528 @@
+.workspace {
+  --workspace-bar-height: 59px;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  gap: clamp(24px, 5.6vw, 112px);
+  align-items: center;
+  width: min(85%, 1600px);
+  margin-inline: auto;
+  padding-block: clamp(48px, 10svh, 128px);
+  color: white;
+}
+
+.workspace-story {
+  position: relative;
+  z-index: 1;
+}
+
+.workspace .workspace-story > h2 {
+  margin-bottom: clamp(20px, 4svh, 46px);
+  font-size: clamp(37px, min(4.9vw, 8.4svh), 96px);
+  text-wrap: balance;
+}
+
+.workspace-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.workspace-chapters button {
+  min-height: 38px;
+  padding: 0 clamp(8px, 0.9vw, 14px);
+  border-radius: 8px;
+  color: #b8c0d0;
+  font-size: clamp(12px, 0.95vw, 15px);
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.workspace-chapters button:is(:hover, :focus-visible),
+.workspace-steps button:is(:hover, :focus-visible) {
+  background: #ffffff10;
+  color: white;
+}
+
+.workspace-chapters button[aria-pressed="true"] {
+  background: #deebff;
+  color: #111824;
+}
+
+/* Reserve the tallest story's space so the step controls stay put. */
+.workspace-stories {
+  display: grid;
+  margin-top: clamp(24px, 5svh, 60px);
+}
+
+.workspace-story-frame {
+  grid-area: 1 / 1;
+  animation: float-in 0.28s;
+}
+
+.workspace-story-frame[aria-hidden="true"] {
+  visibility: hidden;
+  animation: none;
+}
+
+.workspace-story-frame h3 {
+  max-width: 15ch;
+  color: #eef4ff;
+  font-size: clamp(30px, min(4vw, 6.8svh), 72px);
+  font-weight: 510;
+  letter-spacing: -0.068em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+
+.workspace-story-frame p {
+  max-width: 34ch;
+  margin-top: clamp(10px, 2.3svh, 22px);
+  color: #b8c0d0;
+  font-size: clamp(15px, 1.3vw, 20px);
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+
+.workspace-steps {
+  display: flex;
+  margin: clamp(7px, 1.4svh, 16px) 0 0 -8px;
+  color: #b8c0d0;
+}
+
+.workspace-steps button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+.workspace-dot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 20px;
+  background: #7a869c;
+  transition: background-color 0.2s, width 0.2s;
+}
+
+.workspace-dot[aria-current="step"]::before {
+  width: 18px;
+  background: #c6dbff;
+}
+
+.workspace-tools {
+  margin-top: clamp(16px, 3svh, 28px);
+}
+
+.workspace .theatre {
+  position: relative;
+}
+
+.workspace .theatre::before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  background: radial-gradient(ellipse, #254bd775, transparent 66%);
+  pointer-events: none;
+}
+
+.workspace .desk {
+  container-type: inline-size;
+  display: flex;
+  position: relative;
+  height: clamp(414px, 62svh, 550px);
+  border: 1px solid #ffffff36;
+  border-radius: 23px;
+  background: #151619;
+  box-shadow: inset 0 2px 3px #ffffff12, 0 40px 70px #0005;
+  overflow: hidden;
+  font: 14px/1.5 var(--font-geist-sans);
+  letter-spacing: -0.01em;
+}
+
+.workspace .desk :is(.turns, .workspace-list, .activity-panel) {
+  scrollbar-color: #454753 transparent;
+  scrollbar-width: thin;
+}
+
+.workspace .desk :focus-visible {
+  outline-width: 2px;
+  outline-offset: 1px;
+}
+
+.workspace .desk aside {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: max(34%, 180px);
+  padding: 0 14px 12px;
+  background: #0b0c0e;
+  border-right: 1px solid #ffffff21;
+  font-size: 13px;
+}
+
+.workspace .desk aside:has(.bulk) {
+  width: max(39%, 242px);
+  padding-inline: 9px;
+}
+
+.workspace .desk aside > strong {
+  display: flex;
+  align-items: center;
+  min-height: var(--workspace-bar-height);
+  font-size: 18px;
+  letter-spacing: -0.04em;
+}
+
+.workspace-list {
+  flex: 1;
+  overflow: auto;
+  padding: 3px;
+}
+
+.workspace-list > span,
+.workspace-shortcuts > span,
+.workspace-list summary,
+.workspace-chat-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.workspace-shortcuts[data-compact="true"] {
+  display: flex;
+  justify-content: space-between;
+  max-width: 135px;
+}
+
+.workspace-compact {
+  min-height: 30px;
+  padding: 0 7px;
+  border-radius: 7px;
+  color: #b8b8b8;
+  font-size: 12px;
+}
+
+.workspace-compact:is(:hover, [aria-pressed="true"]) {
+  background: #ffffff12;
+  color: #f4f4f4;
+}
+
+.workspace-list summary {
+  margin-top: 10px;
+  color: #9ba1ae;
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.workspace-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.workspace-list details:not([open]) svg {
+  transform: rotate(-90deg);
+}
+
+.workspace-list details > div,
+.workspace-chat-choice span,
+.workspace-rename span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.workspace-list details > div {
+  line-height: 32px;
+}
+
+.workspace .thread {
+  --activity-width: clamp(244px, 46cqw, 286px);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  position: relative;
+}
+
+.workspace-bar,
+.workspace-rename,
+.workspace .local-save {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.workspace-bar {
+  min-height: var(--workspace-bar-height);
+  justify-content: space-between;
+  padding: 0 14px;
+  font-weight: 530;
+}
+
+.workspace-rename {
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 4px;
+  cursor: text;
+}
+
+.workspace-rename svg {
+  flex: none;
+  color: #9ba1ae;
+}
+
+.workspace-bar input {
+  width: min(100%, 32ch);
+  min-width: 0;
+  padding: 4px;
+  border-bottom: 1px solid currentColor;
+  background: transparent;
+}
+
+.workspace .turns {
+  flex: 1;
+  overflow: auto;
+  padding: 3% 6%;
+}
+
+.workspace .desk .turns:focus-visible {
+  outline-offset: -3px;
+}
+
+.workspace-prompt,
+.workspace-reply {
+  margin-bottom: 22px;
+  overflow-wrap: anywhere;
+}
+
+.workspace-prompt {
+  width: fit-content;
+  max-width: 85%;
+  margin-inline-start: auto;
+  padding: 11px 16px;
+  border-radius: 19px;
+  background: #2d2e33;
+}
+
+.workspace .turns:has(+ .local-save) .workspace-reply {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 52px;
+}
+
+.workspace .local-save {
+  align-self: center;
+  margin-block: 10px 14px;
+  padding: 9px 15px;
+  border-radius: 25px;
+  background: #262933;
+  font-size: 13px;
+}
+
+.workspace [data-step="save"] .local-save,
+.workspace .local-save:hover,
+.workspace [data-step="export"] .workspace-bulk-actions a {
+  background: #e5f0ff;
+  color: #16191e;
+}
+
+.workspace-list summary:hover,
+.workspace-chat-choice:hover,
+.workspace-rename:hover,
+.workspace [data-step="rename"] .workspace-rename svg {
+  color: #a7c5ff;
+}
+
+.workspace-chat-choice {
+  min-height: 38px;
+  cursor: pointer;
+}
+
+.workspace-chat-choice:has(input:disabled) {
+  cursor: default;
+}
+
+.workspace-chat-choice input {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  accent-color: #deebff;
+  cursor: inherit;
+}
+
+.workspace .bulk {
+  margin-top: 5px;
+  padding: 7px;
+  border: 1px solid #fff2;
+  border-radius: 12px;
+  background: #232323;
+  font-size: 12px;
+}
+
+.workspace-bulk-summary,
+.workspace-bulk-actions,
+.workspace-bulk-summary > span,
+.workspace .bulk :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.workspace-bulk-summary > span {
+  flex: 1;
+  font-weight: 550;
+}
+
+.workspace .bulk :is(button, a) {
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 4px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.workspace .bulk :is(button, a):hover {
+  background: #ffffff18;
+}
+
+.workspace .bulk button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.workspace-bulk-actions > * {
+  flex: 1;
+}
+
+.workspace .bulk svg {
+  flex: none;
+  width: 14px;
+}
+
+.workspace .bulk .delete-chats {
+  color: #ff9ba2;
+}
+
+.workspace .bulk a {
+  background: #ffffff12;
+}
+
+/* Keep the activity panel next to the sample text whenever there is room. */
+.workspace .desk:has(.activity-button[aria-expanded="true"]) aside {
+  display: none;
+}
+
+@container (min-width: 480px) {
+  .workspace .thread:has(.activity-button[aria-expanded="true"]) .turns {
+    margin-inline-end: calc(var(--activity-width) + 12px);
+    padding-inline: 4%;
+  }
+}
+
+@container (max-width: 479px) {
+  .workspace .thread {
+    --activity-width: 100%;
+  }
+}
+
+@media (max-width: 1180px) {
+  .workspace {
+    width: calc(100% - 2 * var(--gutter));
+  }
+
+  .workspace .desk[data-side="false"] aside {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .workspace-chapters button {
+    padding-inline: 6px;
+  }
+
+  .workspace .desk {
+    font-size: 13px;
+  }
+
+  .workspace .desk[data-side="true"] .workspace-bar {
+    padding-inline: 6px;
+  }
+
+  .workspace .desk[data-side="true"] .workspace-prompt {
+    max-width: 100%;
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 759px) {
+  .workspace {
+    --workspace-bar-height: 48px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-block: 36px;
+  }
+
+  .workspace .workspace-story > h2 {
+    margin-bottom: 10px;
+    font-size: clamp(32px, 5svh, 50px);
+  }
+
+  .workspace-stories {
+    margin-top: clamp(12px, 2.2svh, 24px);
+  }
+
+  .workspace-story-frame h3 {
+    max-width: none;
+    font-size: clamp(27px, 4.7svh, 40px);
+  }
+
+  .workspace-story-frame p {
+    max-width: 40ch;
+    margin-top: 7px;
+    font-size: 14px;
+  }
+
+  .workspace-steps {
+    margin-top: 2px;
+  }
+
+  .workspace-tools {
+    margin-top: 8px;
+  }
+
+  .workspace .desk {
+    height: clamp(330px, calc(100svh - 400px), 460px);
+    border-radius: 18px;
+  }
+
+  .workspace .desk aside {
+    width: max(45%, 137px);
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+
+  .workspace-prompt,
+  .workspace-reply {
+    margin-bottom: 14px;
+  }
+}
+
+@media (max-width: 490px) {
+  .workspace .desk aside:has(.bulk) {
+    width: 100%;
+  }
+
+  .workspace .desk aside:has(.bulk) + .thread {
+    display: none;
+  }
+
+  .workspace .desk .workspace-bar {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+}

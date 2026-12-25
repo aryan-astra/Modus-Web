@@ -1,0 +1,288 @@
+.workspace .workspace-activity {
+  --activity-bg: #232323;
+  --activity-line: #fff2;
+  --activity-muted: #b8b8b8;
+  --activity-hover: #ffffff12;
+  --activity-motion: 165ms cubic-bezier(0.2, 0.75, 0.3, 1);
+  flex: none;
+  color: #f4f4f4;
+  letter-spacing: normal;
+}
+
+.workspace .workspace-activity .activity-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 168px;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: var(--activity-bg);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  transition:
+    background-color var(--activity-motion),
+    transform var(--activity-motion);
+}
+
+.workspace
+  .workspace-activity
+  .activity-button:is(:hover, [aria-expanded="true"]),
+.workspace .activity-panel :is(button, a):hover {
+  color: inherit;
+  background: var(--activity-hover);
+}
+
+.workspace .workspace-activity .activity-button:active {
+  transform: scale(0.96);
+}
+
+.workspace .activity-button svg {
+  flex: none;
+}
+
+.workspace-activity .activity-chevron {
+  color: var(--activity-muted);
+}
+
+.workspace .activity-panel {
+  position: absolute;
+  z-index: 2;
+  inset: calc(var(--workspace-bar-height) + 1px) 8px auto auto;
+  width: min(var(--activity-width), calc(100% - 16px));
+  max-height: calc(100% - var(--workspace-bar-height) - 9px);
+  overflow: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--activity-line);
+  border-radius: 12px;
+  background: var(--activity-bg);
+  box-shadow:
+    inset 0 1px #fff2,
+    0 2px 6px #0002,
+    0 14px 38px #0003;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 400;
+  transform-origin: top right;
+  animation: workspace-activity-in var(--activity-motion);
+}
+
+.workspace .activity-panel[hidden] {
+  display: none;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .workspace .activity-panel {
+    background: color-mix(in srgb, var(--activity-bg) 83%, transparent);
+    backdrop-filter: saturate(1.2) blur(16px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .workspace .activity-panel {
+    background: var(--activity-bg);
+    backdrop-filter: none;
+  }
+}
+
+.workspace .activity-heading,
+.workspace .activity-footer,
+.workspace .activity-panel summary,
+.workspace .activity-reading {
+  display: flex;
+  align-items: center;
+}
+
+.workspace .activity-heading {
+  justify-content: space-between;
+  font-weight: 650;
+}
+
+.workspace .activity-heading button,
+.workspace .activity-warning button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+}
+
+.workspace .activity-reading {
+  gap: 10px;
+  min-height: 38px;
+  padding: 5px 0 8px;
+}
+
+.workspace .activity-reading strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.workspace .activity-reading p {
+  margin: 1px 0 0;
+  overflow-wrap: anywhere;
+  color: var(--activity-muted);
+  font-size: 11px;
+}
+
+.workspace .activity-panel .activity-quota {
+  gap: 9px;
+  min-height: 34px;
+  padding: 1px 0;
+}
+
+.workspace .activity-panel summary {
+  gap: 6px;
+  min-height: 29px;
+  padding: 2px 0;
+  font-weight: 550;
+  cursor: pointer;
+  list-style: none;
+}
+
+.workspace .activity-panel summary::-webkit-details-marker {
+  display: none;
+}
+
+.workspace .activity-panel summary > :is(svg, span) {
+  margin-inline-start: auto;
+  color: var(--activity-muted);
+}
+
+.workspace .activity-panel summary > span {
+  font-weight: 400;
+}
+
+.workspace .activity-panel summary > span + svg {
+  margin-inline-start: 0;
+}
+
+.workspace .activity-panel details[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.workspace .activity-panel dl {
+  display: grid;
+  gap: 3px;
+  margin: 0 0 5px;
+  font-size: 11px;
+}
+
+.workspace .activity-panel dl > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+
+.workspace .activity-panel dt {
+  color: var(--activity-muted);
+}
+
+.workspace .activity-panel dd {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.workspace .activity-ring {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: conic-gradient(currentColor var(--usage), var(--activity-line) 0);
+  font-size: 9px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.workspace .activity-ring::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  border-radius: 50%;
+  background: var(--activity-bg);
+}
+
+.workspace .activity-ring:hover,
+.workspace .activity-ring:focus-visible {
+  z-index: 1;
+}
+
+.workspace .activity-tooltip {
+  position: absolute;
+  display: none;
+  inset-inline-start: 32px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: max-content;
+  max-width: min(202px, calc(100vw - 134px));
+  padding: 4px 6px;
+  border: 1px solid var(--activity-line);
+  border-radius: 6px;
+  background: var(--activity-bg);
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 450;
+}
+
+.workspace .activity-ring:is(:hover, :focus-visible) .activity-tooltip {
+  display: block;
+}
+
+.workspace .activity-footer {
+  justify-content: flex-end;
+}
+
+.workspace .activity-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 0 0 8px;
+  border-radius: 12px;
+  color: var(--activity-muted);
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.workspace .activity-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+}
+
+@keyframes workspace-activity-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.workspace [data-reading="context"] .activity-panel > .activity-reading .activity-ring,
+.workspace [data-reading="limits"] .activity-quota .activity-ring {
+  color: #b5d1ff;
+  box-shadow: 0 0 0 5px #87b6ff1f;
+}
+
+.workspace [data-reading="warning"] .activity-ring {
+  color: #ffbd84;
+}
+
+@media (max-width: 430px) {
+  .workspace .workspace-activity .activity-button {
+    min-height: 32px;
+    gap: 5px;
+    font-size: 12px;
+  }
+}

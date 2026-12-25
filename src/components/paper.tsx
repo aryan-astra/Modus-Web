@@ -1,7 +1,6 @@
 "use client";
 import { sampleModel as model } from "./brand";
 import { samples } from "./paper-samples";
-import { TourPointer } from "./tour-pointer";
 import { useSequence } from "./use-sequence";
 import { Fragment, useState, type PointerEvent } from "react";
 import { Check, Printer } from "lucide-react";
@@ -159,51 +158,20 @@ function FilePreview({ file }: { file: number }) {
   );
 }
 
-const tour = [
-  [".choices button:first-child", "Start with Digest"],
-  [".choices button:nth-child(2)", "Switch to Folio"],
-  [".choices button:last-child", "Number turns in Blueprint"],
-  [".tint i", "Print in black and white"],
-  [".file-types button:nth-child(2)", "Keep Markdown headings"],
-  [".file-types button:nth-child(3)", "Save as plain text"],
-  [".file-types button:nth-child(4)", "Read structured messages"],
-  [".file-types button:nth-child(5)", "Carry context into another chat"],
-] as const;
 export function Papers() {
   const [chosen, set] = useState(0);
   const [mono, tint] = useState(false);
   const [file, format] = useState(0);
-  const [beat, guide] = useState(-1);
-  const rail = useSequence(tour.length, (i) => {
-    guide(i);
-    if (i < 0) {
-      set(0);
-      tint(false);
-    }
-    if (i < 4) format(0);
-    if (i === 3) set(2);
+  // Show each layout, then monochrome Blueprint, then the other file types.
+  const rail = useSequence(formats.length + files.length, (step) => {
+    const fileIndex = Math.max(0, step - formats.length);
+    format(fileIndex);
+    tint(step === formats.length);
+    if (fileIndex === 0) set(Math.max(0, Math.min(step, formats.length - 1)));
   });
-  function choose(i: number) {
-    if (i < 3) set(i);
-    tint(i === 3);
-    format(Math.max(0, i - 3));
-  }
-  const stop = () => guide(-1);
   return (
     <div className="journey paper-rail" id="exports" ref={rail}>
-      <section
-        className="papers"
-        data-choice={chosen}
-        onClickCapture={stop}
-        onFocusCapture={stop}
-      >
-        <TourPointer
-          target={tour[beat]?.[0]}
-          label={tour[beat]?.[1]}
-          onLand={() => {
-            if (beat >= 0) choose(beat);
-          }}
-        />
+      <section className="papers" data-choice={chosen}>
         {file === 0 ? (
           <div className="sheets" data-mono={mono}>
             {formats.map((layout, i) => (

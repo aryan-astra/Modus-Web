@@ -80,7 +80,7 @@ const entries = [
   [
     "Feature tour",
     "#features",
-    "Inspect a reply, tidy the sidebar and select chats.",
+    "Explore chat tools and play with the cat.",
   ],
   ["Export samples", "#exports", "Try three layouts for your conversations."],
   ["Installation", "/docs", "Set up the extension in your browser."],

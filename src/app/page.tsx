@@ -7,8 +7,7 @@ import "./paper.css";
 import "./journey.css";
 import "./showcase.css";
 import { Papers } from "@/components/paper";
-import { TourStage } from "@/components/tour-pointer";
-import { Workspace } from "@/components/workspace";
+import { FeatureStage } from "@/components/cat/feature-stage";
 import { Header } from "@/components/header";
 import { Hero } from "@/components/studio/hero";
 import { releaseDownloads } from "@/lib/release-downloads";
@@ -23,10 +22,8 @@ export default async function Home() {
       <Header downloads={downloads} />
       <main>
         <Hero downloads={downloads} />
-        <TourStage>
-          <Workspace />
-          <Papers />
-        </TourStage>
+        <FeatureStage />
+        <Papers />
         <Inside />
       </main>
       <div className="signoff">

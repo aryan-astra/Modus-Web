@@ -2,65 +2,6 @@
   position: relative;
   scroll-margin-top: 70px;
 }
-.work-rail {
-  background: #0c0d11;
-  opacity: var(--entry, 1);
-}
-.work-rail .workspace {
-  opacity: 1;
-}
-.journey .desk aside,
-.journey .turns {
-  scrollbar-width: none;
-}
-.journey .desk .tools {
-  display: block;
-  position: relative;
-  height: 128px;
-  transition: height 0.95s cubic-bezier(0.2, 0.67, 0.2, 1);
-}
-.journey .desk .tools span {
-  position: absolute;
-  top: 0;
-  left: 0;
-  transform: translateY(calc(var(--tool) * 32px));
-  transition: transform 0.94s cubic-bezier(0.2, 0.67, 0.2, 1);
-}
-.tools b {
-  font-weight: 400;
-  transition: opacity 0.45s;
-}
-.journey .desk .tools[data-compact="true"] {
-  height: 32px;
-}
-.journey .desk .tools[data-compact="true"] span {
-  transform: translateX(calc(var(--tool) * 32px));
-  width: 22px;
-}
-.tools[data-compact="true"] b {
-  opacity: 0;
-}
-.tools svg {
-  flex: none;
-}
-.desk .group[aria-expanded="true"] svg {
-  transition: transform 0.5s;
-}
-.desk aside label {
-  animation: float-in 0.68s both;
-}
-.desk aside label:nth-child(3) {
-  animation-delay: 0.12s;
-}
-.desk aside label:nth-child(4) {
-  animation-delay: 0.24s;
-}
-.desk .turns .transcript {
-  display: flow-root;
-}
-.workspace .bar > button:first-child {
-  max-width: 62%;
-}
 @media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .journey {
     min-height: calc(100svh - 70px + var(--travel));
@@ -71,54 +12,11 @@
     min-height: calc(100svh - 70px);
     padding-block: 5svh;
   }
-  .work-rail {
-    --travel: max(330svh, 2000px);
-  }
-  .workspace {
-    isolation: isolate;
-  }
-  .journey .workspace .turns {
-    overflow: hidden;
-  }
-  .workspace .desk {
-    height: clamp(355px, 68svh, 580px);
-  }
-  .workspace .desk aside {
-    padding-block: 14px 86px;
-  }
-  .workspace .desk:not(:has(.bulk)) aside {
-    padding-bottom: 12px;
-  }
-}
-@media (max-width: 759px) {
-  .work-rail .workspace {
-    padding-block: clamp(15px, 3.5svh, 48px);
-  }
-  .workspace .theatre {
-    margin-top: 10px;
-  }
-  .work-rail .workspace .desk {
-    height: clamp(310px, calc(100svh - 363px), 470px);
-  }
-  .bar {
-    height: 48px;
-  }
-  .workspace .bar > button:first-child {
-    max-width: 100%;
-  }
-  .desk aside :is(span, label, small, button) {
-    min-height: 28px;
-  }
 }
 @media (max-height: 615px) {
   .journey > section {
     top: 0;
     padding-block: 18px;
-  }
-}
-@media print {
-  .work-rail {
-    display: none !important;
   }
 }
 .paper-rail {

@@ -4,7 +4,7 @@ import { onTour } from "./studio/on-tour";
 
 // Each full-screen stage stays in the normal document. Only update React
 // at a chapter boundary so a click can override the current scene.
-// Leaving through the top clears the pointer (-1) so the first click replays.
+// Leaving through the top resets the sequence to its opening state.
 export function useSequence(count: number, onChange: (step: number) => void) {
   const rail = useRef<HTMLDivElement>(null);
   const enter = useEffectEvent(onChange);

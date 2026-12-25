@@ -20,7 +20,7 @@
 
 </div>
 
-Watch the Modus logo assemble, toss some yarn to the black kitten, then print a sample conversation in **Digest**, **Folio**, or **Blueprint**. The examples use fictional chats. You can try them without signing in to ChatGPT.
+Scroll through the assembly of the Modus logo, inspect a reply, then print a sample conversation in **Digest**, **Folio**, or **Blueprint**. The demos use fictional chats and reset when you reload the page. You can try them without signing in to ChatGPT.
 
 ## Run locally
 
@@ -47,7 +47,7 @@ Open [localhost:3000](http://localhost:3000). To check a production build, run `
 
 The Next.js App Router serves the pages. The [studio](src/components/studio) projects the HTML directory onto the white center of a Three.js tile. GSAP links the camera to scrolling. Browsers without WebGL show a vector logo, and the system’s reduced motion setting skips the long scroll sequences.
 
-The [kitten](src/components/cat) uses Canvas 2D and follows the visitor’s pointer within its play area. Drag the yarn or choose **Toss the yarn**. Sound is off by default. The animation pauses offscreen, and reduced motion keeps the cat still.
+In **Inside Modus**, choose the little black cat or the duck. Move the pointer or tap to lead it around, drag the yarn to throw it, or press Escape to return the toy. Sound is off by default. The animation pauses offscreen and respects reduced motion. The [browser implementation](src/components/cat) uses original Canvas 2D drawings and motion inspired by [Cat Cursor](https://github.com/brocketdesign/cat-cursor).
 
 The site reads [`/api/release`](src/app/api/release/route.ts) on load, when the tab becomes visible and every five minutes while visible. The route reports the latest stable version, GitHub stars and ZIP downloads across releases. The header still links to Releases if GitHub is unavailable.
 

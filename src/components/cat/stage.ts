@@ -42,6 +42,12 @@ export function mountStage(section: HTMLElement) {
     { x: origin.x + 67, y: origin.y + 16 }, play);
   const { feet, pose, ball } = scene;
   let docked = true, ballMoved = false;
+  let returnAt = Infinity;
+  const controls = "button, input, label, a, h2, h3, p, strong, .workspace-activity";
+
+  function returnHome() {
+    if (scene.home(origin.x + 67, origin.y + 16)) returnAt = Infinity;
+  }
 
   function park() {
     scene.cancel();
@@ -49,21 +55,32 @@ export function mountStage(section: HTMLElement) {
     ball.x = origin.x + 18;
     ball.y = origin.y;
     ballMoved = false;
+    returnHome();
   }
   park();
+
+  function coversContent() {
+    const area = section.getBoundingClientRect();
+    const x = area.left + ball.x, y = area.top + ball.y;
+    for (const el of section.querySelectorAll(controls + ", .desk")) {
+      if (el === yarn) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.left < x + 19 && rect.right > x - 19 &&
+          rect.top < y + 19 && rect.bottom > y - 19) return true;
+    }
+    return false;
+  }
 
   // The sprite and shadow are one small, click-through surface. Its
   // resolution and drawing cost are independent of the page dimensions.
   function draw() {
+    if (pose.time >= returnAt) returnHome();
     paint(pet, pose, pet === "cat" ? .94 : .87);
     canvas.style.transform = `translate3d(${feet.x - 44}px,${feet.y - 61}px,0)`;
     if (ballMoved && !ball.held && !ball.vx && !ball.vy) {
       ballMoved = false;
-      // Never park the toy over a working control in the chat example.
-      const area = section.getBoundingClientRect();
-      const obstructs = document.elementsFromPoint(area.left + ball.x, area.top + ball.y)
-        .some(el => el !== yarn && !yarn.contains(el) && el.closest("button, input, label, a, .desk, .companion-tools"));
-      if (obstructs) park();
+      // Check the full hit area once at rest, including offscreen controls.
+      if (coversContent()) park();
     }
     yarn.style.transform = `translate3d(${ball.x - 19}px,${ball.y - 19}px,0)`;
     yarn.style.setProperty("--roll", ball.roll + "rad");
@@ -109,6 +126,8 @@ export function mountStage(section: HTMLElement) {
       frame = requestAnimationFrame(animate);
     }
     draw();
+    // Reveal only after both transforms have been placed.
+    section.dataset.ready = "";
   }
 
   const viewport = new IntersectionObserver(entries => {
@@ -120,6 +139,7 @@ export function mountStage(section: HTMLElement) {
     origin = home();
     scene.bounds(section.clientWidth, section.clientHeight);
     if (docked) park();
+    else if (!held) ballMoved = true;
     if (reduced.matches || !arrived) sync();
     else draw();
   });
@@ -157,8 +177,12 @@ export function mountStage(section: HTMLElement) {
     if (held || !e.isPrimary || reduced.matches || e.target === yarn) return;
     const { x, y } = point(e);
     scene.move(x, y, e.timeStamp / 1000);
+    returnAt = (e.target as Element).closest(controls) ? pose.time + .85 : Infinity;
   }
   section.addEventListener("pointermove", follow, passive);
+  section.addEventListener("pointerleave", e => {
+    if (!held && e.pointerType === "mouse") returnAt = pose.time + .35;
+  }, passive);
   section.addEventListener("pointerdown", e => {
     if (held || !e.isPrimary || reduced.matches || tools.contains(e.target as Node)) return;
     follow(e);
@@ -177,6 +201,7 @@ export function mountStage(section: HTMLElement) {
     }
     docked = false;
     ballMoved = true;
+    returnAt = Infinity;
     scene.release(toss);
   }
   yarn.addEventListener("pointerdown", e => {

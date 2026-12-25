@@ -18,7 +18,6 @@ export function FeatureStage() {
       void import("./stage").then(({ mountStage }) => {
         if (disposed) return;
         stop = mountStage(section);
-        section.dataset.ready = "";
       }).catch(() => {
         // The workspace still works without the optional canvas bundle.
         delete section.dataset.ready;

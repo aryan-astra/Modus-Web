@@ -17,30 +17,44 @@ export function FeatureStage() {
   useEffect(() => {
     const section = root.current!;
     let stage: ReturnType<typeof mountStage>;
+    const canvas = section.querySelector("canvas")!;
     let disposed = false, shown = false, loading = false;
+    // A hash jump or a resize can cross several observer thresholds in
+    // one paint. Check the actual floor position instead of the first entry.
+    function syncVisibility() {
+      const rect = canvas.getBoundingClientRect();
+      const visible = rect.bottom > 0 && rect.top < innerHeight &&
+        (shown || rect.top + rect.height * .7 <= innerHeight);
+      if (shown === visible) return;
+      shown = visible;
+      stage?.sync();
+    }
     // On phones the copy reaches the viewport well before the cat. Load
     // at the edge, then wait until the opening in the floor is in view.
-    const observer = new IntersectionObserver(([entry]) => {
-      const fraction = entry.intersectionRatio;
-      const visible = fraction > .001 && (shown || fraction >= .72 ||
-        entry.intersectionRect.height >= window.innerHeight * .78);
-      if (visible !== shown) {
-        shown = visible;
-        stage?.sync();
-      }
-      if (entry.isIntersecting && !stage && !loading) {
+    const observer = new IntersectionObserver((entries) => {
+      syncVisibility();
+      if (entries.some(entry => entry.isIntersecting) && !stage && !loading) {
         loading = true;
         import("./stage").then(({ mountStage }) => {
           if (disposed) return;
+          syncVisibility();
           stage = mountStage(section, () => shown);
           if (stage) section.dataset.ready = "";
         }).catch(() => { loading = false; });
       }
     }, { threshold: [0, .01, .25, .5, .6, .72, 1] });
-    observer.observe(section.querySelector("canvas")!);
+    observer.observe(canvas);
+    window.addEventListener("resize", syncVisibility);
+    window.addEventListener("pageshow", syncVisibility);
+    section.addEventListener("pointerenter", syncVisibility);
+    section.addEventListener("focusin", syncVisibility);
     return () => {
       disposed = true;
       observer.disconnect();
+      window.removeEventListener("resize", syncVisibility);
+      window.removeEventListener("pageshow", syncVisibility);
+      section.removeEventListener("pointerenter", syncVisibility);
+      section.removeEventListener("focusin", syncVisibility);
       stage?.dispose();
       delete section.dataset.ready;
     };
